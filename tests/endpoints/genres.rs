@@ -1,8 +1,5 @@
 use crate::{TestBuilder, build_client};
-use tenrai::{
-    TenraiAPI,
-    schemas::query::GenreQuery,
-};
+use tenrai::{TenraiAPI, schemas::query::GenreQuery};
 
 TestBuilder!(
     genres_anime,

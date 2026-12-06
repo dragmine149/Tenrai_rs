@@ -3,7 +3,7 @@ use rand::{RngExt, distr::Alphabetic, rngs::ThreadRng};
 use tenrai::{
     TenraiAPI,
     schemas::{
-        TenraiPaginatorResponse,
+        TenraiPaginatorResponse, TenraiResponse,
         anime::{
             Anime, AnimeEpisode, AnimeSource, AnimeStatus, AnimeType, TopVideo, VideoUploadedWithin,
         },
@@ -11,21 +11,23 @@ use tenrai::{
         characters::CharacterDetails,
         common::{AgeRating, AppearsIn, Date, Language, OnlyBool, Season, TopRecommendation},
         companies::{Company, CompanyRole},
-        filter::{EntryType, TopAnimeFilter, TopMangaFilter, TopVideoFilter},
+        filter::{
+            BasicInfo, EntryType, GenreFilter, TopAnimeFilter, TopMangaFilter, TopVideoFilter,
+        },
         manga::{Manga, MangaAdaptedFilter, MangaStatus, MangaType},
         people::{AnimeCreditRole, CharacterRole, MangaAuthorRole, Person, StaffPosition},
         query::{
             AdaptedQuery, AdaptedQueryBuilder, AnimeQuery, AnimeQueryBuilder, CharacterQuery,
             CharacterQueryBuilder, CompanyQuery, CompanyQueryBuilder, EpisodeQuery,
-            EpisodeQueryBuilder, IdsQueryHelper, MangaQuery, MangaQueryBuilder, NewsArticleQuery,
-            NewsArticleQueryBuilder, NoScoreQueryHelper, PeopleQuery, PeopleQueryBuilder,
-            ReviewQuery, ReviewQueryBuilder, ScheduleQuery, ScheduleQueryBuilder, ScoreQueryHelper,
-            SeasonalQuery, SeasonalQueryBuilder, SfwQueryHelper, StackQuery, StackQueryBuilder,
-            TopAnimeQuery, TopAnimeQueryBuilder, TopCharacterQuery, TopCharacterQueryBuilder,
-            TopEpisodeQuery, TopEpisodeQueryBuilder, TopMangaQuery, TopMangaQueryBuilder,
-            TopPeopleQuery, TopPeopleQueryBuilder, TopRecommendationsQuery,
-            TopRecommendationsQueryBuilder, TopReviewQuery, TopReviewQueryBuilder, TopVideoQuery,
-            TopVideoQueryBuilder, YearQueryHelper,
+            EpisodeQueryBuilder, GenreQuery, GenreQueryBuilder, IdsQueryHelper, MangaQuery,
+            MangaQueryBuilder, NewsArticleQuery, NewsArticleQueryBuilder, NoScoreQueryHelper,
+            PeopleQuery, PeopleQueryBuilder, ReviewQuery, ReviewQueryBuilder, ScheduleQuery,
+            ScheduleQueryBuilder, ScoreQueryHelper, SeasonalQuery, SeasonalQueryBuilder,
+            SfwQueryHelper, StackQuery, StackQueryBuilder, TopAnimeQuery, TopAnimeQueryBuilder,
+            TopCharacterQuery, TopCharacterQueryBuilder, TopEpisodeQuery, TopEpisodeQueryBuilder,
+            TopMangaQuery, TopMangaQueryBuilder, TopPeopleQuery, TopPeopleQueryBuilder,
+            TopRecommendationsQuery, TopRecommendationsQueryBuilder, TopReviewQuery,
+            TopReviewQueryBuilder, TopVideoQuery, TopVideoQueryBuilder, YearQueryHelper,
         },
         reviews::{Review, ReviewReactionEnum, Sentiment},
         schedules::ScheduleDayFilter,
@@ -614,5 +616,21 @@ TestQuery!(
         // the current system is just a tad bit too unreliable with potential thousands.
         max_per_anime:(|builder: &mut TopVideoQueryBuilder, rng: &mut ThreadRng| {builder.max_per_anime(rng.random_range(1_u32..25_u32));}),
         uploaded_within:(|builder: &mut TopVideoQueryBuilder, _| {builder.uploaded_within(VideoUploadedWithin::SevenDays);}),
+    }
+);
+
+TestQuery!(anime_genres, GenreQuery,
+    (async |client: &TenraiAPI, query: GenreQuery| client.genres_anime(query).await),
+    (|res: TenraiResponse<Vec<BasicInfo>>| res.data.len()),
+    {
+        filter:(|builder: &mut GenreQueryBuilder,_| {builder.filter(GenreFilter::ExplicitGenres);}),
+    }
+);
+
+TestQuery!(manga_genres, GenreQuery,
+    (async |client: &TenraiAPI, query: GenreQuery| client.genres_manga(query).await),
+    (|res: TenraiResponse<Vec<BasicInfo>>| res.data.len()),
+    {
+        filter:(|builder: &mut GenreQueryBuilder,_| {builder.filter(GenreFilter::Demographics);}),
     }
 );

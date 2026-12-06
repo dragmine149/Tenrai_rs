@@ -1898,13 +1898,12 @@ query_extension!(TopVideo, Sfw);
 query_extension!(TopVideo, Page);
 
 query!(Genre {
-	/// Filter out: R+, Rx, Hentai, Erotica
-    sfw: bool,
-    /// Filter out: R+, Rx, Hentai, Erotica, Ecchi
-    sfw_struct: bool:(|_, v| format!("sfw-strict={v}")),
     /// Filter by category
     filter: GenreFilter,
+
+    *custom:sfw:SfwQuery,
 }, {});
+query_extension!(Genre, Sfw);
 
 query!(Magazine {
     /// The name of the magazine to search for
