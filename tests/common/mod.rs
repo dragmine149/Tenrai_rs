@@ -233,5 +233,5 @@ async fn test_exclude_ids() {
         .expect("File should exist")
         .read_to_string(&mut buf)
         .unwrap();
-    assert!(buf.lines().last().unwrap().contains("34126"));
+    assert!(!buf.lines().last().unwrap().contains("34126"));
 }
