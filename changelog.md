@@ -1,7 +1,7 @@
 # Changelog
 Format is `{Crate}(API)` where both are their represetive versions. If `(API)` does not exist, then it's the same API version as the previous crate version.
 
-## 1.3.0 (v1.0.{ver}) **UNRELEASED**
+## 1.3.0 (v1.0.{ver}) **UNRELEASED** (v1.0.46)
 Skipped many a version because of the query update. Hopefully smoother sailing from here.
 This is also a big update, kinda on the scale of [v1.0.0](<changelog#1.0.0 (v1.0.24)>)
 
