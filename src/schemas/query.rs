@@ -216,6 +216,33 @@ query!(
     }
 );
 
+query!(
+    /// Sub query for genres
+    GenreSub {
+        /// List of genres to filter by. Use the ID of the genre.
+        genres: Vec<u32>:query_vec,
+        /// List of genres to exclude. Use the ID of the genre.
+        genres_exclude: Vec<u32>:query_vec,
+    },
+    {
+        /v/  genres:1,
+        /v/  genres_exclude:1,
+    }
+);
+query!(
+    /// Sub query for age rating
+    Rating {
+        /// Only entries with any selected rating. Multiple values match any selected rating.
+        rating: Vec<AgeRating>:query_vec,
+        /// Exclude entries with any selected rating. Multiple values match any selected rating.
+        rating_exclude: Vec<AgeRating>:query_vec,
+    },
+    {
+        rating: "Rating cannot be None": (|r: &[AgeRating]| r.contains(&AgeRating::None)),
+        rating_exclude: "Rating Exclude cannot be None": (|r: &[AgeRating]| r.contains(&AgeRating::None)),
+    }
+);
+
 query!(Anime {
     /// Title search query (fuzzy matched against English, Japanese and default titles). Cannot be combined with [AnimeQuery::letter]
     query: String:(|_, v| format!("q={v}")),
@@ -232,10 +259,7 @@ query!(Anime {
     /// Exclude entries with any selected status. Multiple values match any selected status.
     status_exclude: Vec<AnimeStatus>:query_vec,
 
-    /// Only entries with any selected rating. Multiple values match any selected rating.
-    rating: Vec<AgeRating>:query_vec,
-    /// Exclude entries with any selected rating. Multiple values match any selected rating.
-    rating_exclude: Vec<AgeRating>:query_vec,
+    *custom:rating:RatingQuery,
 
     /// Only entries with any selected source material. Multiple values match any selected source.
     source: Vec<AnimeSource>:query_vec,
@@ -250,10 +274,7 @@ query!(Anime {
     /// Filter recorded MyAnimeList relations: true includes entries with or without relations, false returns entries with no recorded relations, and only returns entries with at least one recorded relation. Includes anime and manga relations.
     has_relations: OnlyBool,
 
-    /// List of genres to filter by. Use the ID of the genre.
-    genres: Vec<u32>:query_vec,
-    /// List of genres to exclude. Use the ID of the genre.
-    genres_exclude: Vec<u32>:query_vec,
+    *custom:genre_sub:GenreSubQuery,
 
     /// List of produces to filter by. Use the ID of the producer.
     producers: Vec<u32>:query_vec,
@@ -327,15 +348,10 @@ query!(Anime {
 }, {
     query: "Query length is too long": (|q: &String| q.len() > 300),
 
-    rating: "Rating cannot be None": (|r: &[AgeRating]| r.contains(&AgeRating::None)),
-    rating_exclude: "Rating Exclude cannot be None": (|r: &[AgeRating]| r.contains(&AgeRating::None)),
-
     season_year: "All elements must be between 1 (inclusive) and 9999 (inclusive)": (|sy: &[u32]| sy.iter().any(|sy| *sy < 1 || *sy > 9999)),
     broadcast_day: "Can't be \"unknown\".": (|b: &[ScheduleDayFilter]| b.contains(&ScheduleDayFilter::Unknown)),
 
     /vl/ streaming_service:25,
-    /v/  genres:1,
-    /v/  genres_exclude:1,
     /v/  producers:1,
     /vl/ producers:25,
     /v/  producers_exclude:1,
@@ -361,6 +377,8 @@ query_extension!(Anime, Score);
 query_extension!(Anime, Year);
 query_extension!(Anime, Sfw);
 query_extension!(Anime, Page);
+query_extension!(Anime, GenreSub);
+query_extension!(Anime, Rating);
 
 query!(
 /// Query for IDs but with extra details
@@ -486,8 +504,9 @@ query!(AnimeIds {
     anime_type: Vec<AnimeType>:(|_, v| query_vec("type", v)),
     /// Only anime with this airing status
     status: AnimeStatus,
-    /// Filter by age rating. Multiple ratings can be selected.
-    rating: Vec<AgeRating>:query_vec,
+
+    *custom:rating:RatingQuery,
+
     /// Filter adult content
     sfw: bool,
     /// Apply strict SFW filtering for adult content and Ecchi
@@ -497,6 +516,7 @@ query!(AnimeIds {
     /// Filter entries updated on or after this ISO 8601 date-time or Unix timestamp. This is as updated on site, not API. May or may not be fully accurate.
     updated_at: String,
 }, {});
+query_extension!(AnimeIds, Rating);
 
 query!(Basic {
     *custom:page:PageQuery,
@@ -596,10 +616,9 @@ query!(Manga {
     status_exclude: Vec<MangaStatus>:query_vec,
     /// Filter recorded MyAnimeList relations: true includes entries with or without relations, false returns entries with no recorded relations, and only returns entries with at least one recorded relation. Includes anime and manga relations.
     has_relations: OnlyBool,
-    /// List of genres to filter by. Use the ID of the genre.
-    genres: Vec<u32>:query_vec,
-    /// List of genres to exclude. Use the ID of the genre.
-    genres_exclude: Vec<u32>:query_vec,
+
+    *custom:genre_sub:GenreSubQuery,
+
     /// Magazines this manga has been published in. Use the ID of the magazine.
     magazines: Vec<u32>:query_vec,
     /// Exclude manga if it has been published in any of these magazines. Use the ID of the magazine
@@ -666,8 +685,6 @@ query!(Manga {
     max_volumes: "Must be at least 1 volume": (|l: &u32| *l == 0),
     author_role: "Role cannot be both": (|r: &MangaAuthorRole| *r == MangaAuthorRole::Both),
 
-    /v/  genres:1,
-    /v/  genres_exclude:1,
     /v/  magazines:1,
     /vl/ magazines:25,
     /v/  magazines_exclude:1,
@@ -694,6 +711,7 @@ query_extension!(Manga, Ids);
 query_extension!(Manga, Score);
 query_extension!(Manga, Sfw);
 query_extension!(Manga, Year);
+query_extension!(Manga, GenreSub);
 
 query!(Adapted {
     /// Which MyAnimeList list of adapted manga to return. Default: [MangaAdaptedFilter::All]
@@ -707,10 +725,7 @@ query!(Adapted {
     /// Exclude manga with these publishing status
     status_exclude: Vec<MangaStatus>:query_vec,
 
-    /// List of genres to filter by. Use the ID of the genre.
-    genres: Vec<u32>:query_vec,
-    /// List of genres to exclude. Use the ID of the genre.
-    genres_exclude: Vec<u32>:query_vec,
+    *custom:genre_sub:GenreSubQuery,
     /// Magazines this manga has been published in. Use the ID of the magazine.
     magazines: Vec<u32>:query_vec,
     /// Exclude manga if it has been published in any of these magazines. Use the ID of the magazine
@@ -767,8 +782,6 @@ query!(Adapted {
     manga_type: "Cannot be light novel or novel":(|t: &[MangaType]| t.iter().any(|t| *t == MangaType::LightNovel || *t == MangaType::Novel)),
     manga_type_exclude: "Cannot be light novel or novel":(|t: &[MangaType]| t.iter().any(|t| *t == MangaType::LightNovel || *t == MangaType::Novel)),
 
-    /v/  genres:1,
-    /v/  genres_exclude:1,
     /v/  magazines:1,
     /vl/ magazines:25,
     /v/  magazines_exclude:1,
@@ -786,6 +799,7 @@ query_extension!(Adapted, Page);
 query_extension!(Adapted, Sfw);
 query_extension!(Adapted, Score);
 query_extension!(Adapted, Year);
+query_extension!(Adapted, GenreSub);
 
 query!(MangaIds {
 	/// Filter by media type. Multiple types can be selected.
@@ -993,10 +1007,8 @@ query!(People {
     position_exclude: Vec<StaffPosition>: query_vec,
     /// Only people with this author role.
     author_role: MangaAuthorRole,
-    /// Only people credited in titles with every selected genre, theme or demographic ID: each in at least one of their anime, or each in at least one of their manga.
-    genres: Vec<u32>:query_vec,
-    /// Exclude people credited in any anime or manga with any of these genre, theme or demographic IDs
-    genres_exclude: Vec<u32>:query_vec,
+
+    *custom:genre_sub:GenreSubQuery,
     /// Only people credited as staff or voice actors in an anime the lists any selected company.
     #[doc(alias = "companies")]
     producers: Vec<u32>: query_vec,
@@ -1175,8 +1187,6 @@ query!(People {
     /vl/ anime:25,
     /v/  manga:1,
     /vl/ manga:25,
-    /v/  genres:1,
-    /v/  genres_exclude:1,
     /v/  producers:1,
     /vl/ producers:25,
     /v/  magazines:1,
@@ -1186,6 +1196,7 @@ query!(People {
 
 query_extension!(People, Sfw);
 query_extension!(People, Page);
+query_extension!(People, GenreSub);
 
 query!(
 #[doc(alias = "ProducerQuery")]
@@ -1206,10 +1217,7 @@ Company {
     has_established: bool,
     /// Has the company been dissolved. NOTE: Some closed companies don't have a dissolved date on MAL.
     dissolved: bool,
-    /// Only include companies that have produced these genres.
-    genres: Vec<u32>: query_vec,
-    /// Exclude companies that have produced these genres.
-    genres_exclude: Vec<u32>: query_vec,
+    *custom:genre_sub:GenreSubQuery,
     /// Only include companies that have worked on an anime with any of these companies
     worked_with: Vec<u32>: query_vec,
     /// Only include companies that are of this role.
@@ -1270,14 +1278,13 @@ Company {
     established_after: "Must have been established between 1 (inclusive) and 9999 (inclusive)": (|e: &u32| *e < 1 || *e > 9999),
     established_before: "Must have been established between 1 (inclusive) and 9999 (inclusive)": (|e: &u32| *e < 1 || *e > 9999),
 
-    /v/  genres:1,
-    /v/  genres_exclude:1,
     /v/  worked_with:1,
     /vl/ worked_with: 25,
     /vl/ season_year:25,
 });
 query_extension!(Company, Sfw);
 query_extension!(Company, Page);
+query_extension!(Company, GenreSub);
 
 query!(Seasonal {
     /// Only include anime of any of the selected types.
@@ -1288,10 +1295,7 @@ query!(Seasonal {
     status: Vec<AnimeStatus>: query_vec,
     /// Exclude anime of any selected status.
     status_exclude: Vec<AnimeStatus>: query_vec,
-    /// Only anime with any selected age rating
-    rating: Vec<AgeRating>: query_vec,
-    /// Exclude anime with any selected age rating
-    rating_exclude: Vec<AgeRating>: query_vec,
+    *custom:rating:RatingQuery,
     /// Only anime with any selected source material
     source: Vec<AnimeSource>: query_vec,
     /// Exclude anime with any selected source material
@@ -1308,10 +1312,7 @@ query!(Seasonal {
     ///
     /// Includes anime and manga relations.
     has_relations: OnlyBool,
-    /// Only include anime that is of any selected genre.
-    genres: Vec<u32>:query_vec,
-    /// Exclude anime that is of any selected genre.
-    genres_exclude: Vec<u32>:query_vec,
+    *custom:genre_sub:GenreSubQuery,
     /// Only include anime that has any selected company credited.
     #[doc(alias = "producers")]
     companies: Vec<u32>: (|_, v| query_vec("producers", v)),
@@ -1368,13 +1369,9 @@ query!(Seasonal {
 
     *custom:page:PageQuery,
 }, {
-    rating: "Rating can not be None": (|r: &[AgeRating]| r.contains(&AgeRating::None)),
-    rating_exclude: "Excluded rating can not be None": (|r: &[AgeRating]| r.contains(&AgeRating::None)),
     broadcast_day: "Can't be \"unknown\".": (|b: &[ScheduleDayFilter]| b.contains(&ScheduleDayFilter::Unknown)),
 
     /vl/ streaming_service:25,
-    /v/  genres:1,
-    /v/  genres_exclude:1,
     /vl/ companies:25,
     /v/  companies:1,
     /vl/ companies_exclude:25,
@@ -1394,6 +1391,8 @@ query!(Seasonal {
 query_extension!(Seasonal, Score);
 query_extension!(Seasonal, Sfw);
 query_extension!(Seasonal, Page);
+query_extension!(Seasonal, GenreSub);
+query_extension!(Seasonal, Rating);
 
 query!(Schedule {
     /// Filter by day of week
@@ -1409,10 +1408,7 @@ query!(Schedule {
     /// Exclude entries with any selected status. Multiple values match any selected status.
     status_exclude: Vec<AnimeStatus>:query_vec,
 
-    /// Only entries with any selected rating. Multiple values match any selected rating.
-    rating: Vec<AgeRating>:query_vec,
-    /// Exclude entries with any selected rating. Multiple values match any selected rating.
-    rating_exclude: Vec<AgeRating>:query_vec,
+    *custom:rating:RatingQuery,
 
     /// Only entries with any selected source material. Multiple values match any selected source.
     source: Vec<AnimeSource>:query_vec,
@@ -1423,10 +1419,7 @@ query!(Schedule {
     streaming_service: Vec<String>:query_vec,
     /// Only anime with a voice cast credited in any of these languages, e.g. an English dub. When used with voice_actors, a selected voice actor must be credited in that language. A credited dub doesn't mean it can be streamed.
     voice_language: Vec<Language>:query_vec,
-    /// List of genres to filter by. Use the ID of the genre.
-    genres: Vec<u32>:query_vec,
-    /// List of genres to exclude. Use the ID of the genre.
-    genres_exclude: Vec<u32>:query_vec,
+    *custom:genre_sub:GenreSubQuery,
     /// Only search within the entries whose MAL IDs you choose, such as the ones on a user's list. All other filters and sorting still apply.
     exclude_ids: Vec<u32>:query_vec,
     *custom:sfw:SfwQuery,
@@ -1444,12 +1437,7 @@ query!(Schedule {
 
     *custom:page:PageQuery,
 }, {
-    rating: "Rating can not be None": (|r: &[AgeRating]| r.contains(&AgeRating::None)),
-    rating_exclude: "Rating Exclude cannot be None": (|r: &[AgeRating]| r.contains(&AgeRating::None)),
-
     /vl/ streaming_service:25,
-    /v/  genres:1,
-    /v/  genres_exclude:1,
     /v/  exclude_ids:1,
     /vl/ exclude_ids:1000,
 }, {
@@ -1457,6 +1445,8 @@ query!(Schedule {
 });
 query_extension!(Schedule, Page);
 query_extension!(Schedule, Sfw);
+query_extension!(Schedule, GenreSub);
+query_extension!(Schedule, Rating);
 
 query!(TopAnime {
     /// Limit the ranking to a subset
@@ -1470,10 +1460,7 @@ query!(TopAnime {
     /// Exclude anime with any selected status. Multiple values match any selected status.
     status_exclude: Vec<AnimeStatus>:query_vec,
 
-    /// Only anime with any selected rating. Multiple values match any selected rating.
-    rating: Vec<AgeRating>:query_vec,
-    /// Exclude anime with any selected rating. Multiple values match any selected rating.
-    rating_exclude: Vec<AgeRating>:query_vec,
+    *custom:rating:RatingQuery,
 
     /// Only anime with any selected source material. Multiple values match any selected source.
     source: Vec<AnimeSource>:query_vec,
@@ -1488,10 +1475,7 @@ query!(TopAnime {
     /// Filter recorded MyAnimeList relations: true includes entries with or without relations, false returns entries with no recorded relations, and only returns entries with at least one recorded relation. Includes anime and manga relations.
     has_relations: OnlyBool,
 
-    /// List of genres to filter by. Use the ID of the genre.
-    genres: Vec<u32>:query_vec,
-    /// List of genres to exclude. Use the ID of the genre.
-    genres_exclude: Vec<u32>:query_vec,
+    *custom:genre_sub:GenreSubQuery,
 
     /// Only search within the entries whose MAL IDs you choose, such as the ones on a user's list. All other filters and sorting still apply.
     exclude_ids: Vec<u32>:query_vec,
@@ -1533,8 +1517,6 @@ query!(TopAnime {
     max_episodes: "Must be at least 1 episode": (|l: &u32| *l == 0),
 
     /vl/ streaming_service:25,
-    /v/  genres:1,
-    /v/  genres_exclude:1,
     /v/  exclude_ids:1,
     /vl/ exclude_ids:1000,
     /il/ min_episodes:1,
@@ -1549,6 +1531,8 @@ query_extension!(TopAnime, NoScore, {
 query_extension!(TopAnime, Year);
 query_extension!(TopAnime, Sfw);
 query_extension!(TopAnime, Page);
+query_extension!(TopAnime, GenreSub);
+query_extension!(TopAnime, Rating);
 
 query!(TopManga {
     /// Limit the ranking to a subset
@@ -1563,10 +1547,7 @@ query!(TopManga {
     status_exclude: Vec<MangaStatus>:query_vec,
     /// Filter recorded MyAnimeList relations: true includes entries with or without relations, false returns entries with no recorded relations, and only returns entries with at least one recorded relation. Includes anime and manga relations.
     has_relations: OnlyBool,
-    /// List of genres to filter by. Use the ID of the genre.
-    genres: Vec<u32>:query_vec,
-    /// List of genres to exclude. Use the ID of the genre.
-    genres_exclude: Vec<u32>:query_vec,
+    *custom:genre_sub:GenreSubQuery,
     /// Filter by who made the manga
     /// - True: Written and drawn by one person
     /// - False: Writing and drawing creddited to multiple.
@@ -1606,9 +1587,6 @@ query!(TopManga {
     max_chapters: "Must be at least 1 chapter": (|l: &u32| *l == 0),
     min_volumes: "Must be at least 1 volume": (|l: &u32| *l == 0),
     max_volumes: "Must be at least 1 volume": (|l: &u32| *l == 0),
-
-    /v/  genres:1,
-    /v/  genres_exclude:1,
     /v/  exclude_ids:1,
     /vl/ exclude_ids:1000,
 });
@@ -1621,6 +1599,7 @@ query_extension!(TopManga, NoScore, {
 query_extension!(TopManga, Year);
 query_extension!(TopManga, Sfw);
 query_extension!(TopManga, Page);
+query_extension!(TopManga, GenreSub);
 
 query!(TopPeople {
     /// Only people with any selected kind of credit.
@@ -1741,20 +1720,14 @@ query!(TopEpisode {
     /// Exclude anime with any selected status. Multiple values match any selected status.
     status_exclude: Vec<AnimeStatus>:query_vec,
 
-    /// Only anime with any selected rating. Multiple values match any selected rating.
-    rating: Vec<AgeRating>:query_vec,
-    /// Exclude anime with any selected rating. Multiple values match any selected rating.
-    rating_exclude: Vec<AgeRating>:query_vec,
+    *custom:rating:RatingQuery,
 
     /// Only anime with any selected source material. Multiple values match any selected source.
     source: Vec<AnimeSource>:query_vec,
     /// Exclude anime with any selected source material. Multiple values match any selected source.
     source_exclude: Vec<AnimeSource>:query_vec,
 
-    /// List of genres to filter by. Use the ID of the genre.
-    genres: Vec<u32>:query_vec,
-    /// List of genres to exclude. Use the ID of the genre.
-    genres_exclude: Vec<u32>:query_vec,
+    *custom:genre_sub:GenreSubQuery,
 
 
     /// Filter by if an episode is a filler (true) or not (false). If not provided will give both fillers and not fillers.
@@ -1819,8 +1792,6 @@ query!(TopEpisode {
     aired_after: "Must be of format `^\\d{4}-\\d{2}-\\d{2}$`": (|s: &String| !Regex::new(r#"^\d{4}-\d{2}-\d{2}$"#).unwrap().is_match(s)),
     aired_before: "Must be of format `^\\d{4}-\\d{2}-\\d{2}$`": (|s: &String| !Regex::new(r#"^\d{4}-\d{2}-\d{2}$"#).unwrap().is_match(s)),
 
-    /v/  genres:1,
-    /v/  genres_exclude:1,
     /v/  anime_ids:1,
     /vl/ anime_ids:25,
     /v/  exclude_ids:1,
@@ -1836,6 +1807,8 @@ query!(TopEpisode {
 query_extension!(TopEpisode, Year);
 query_extension!(TopEpisode, Sfw);
 query_extension!(TopEpisode, Page);
+query_extension!(TopEpisode, Rating);
+query_extension!(TopEpisode, GenreSub);
 
 query!(
     // NOTE: There are some fields that are u64 bc youtube does have videos with > 2^32 views.
@@ -1925,6 +1898,79 @@ query!(Magazine {
 });
 query_extension!(Magazine, Sfw);
 query_extension!(Magazine, Page);
+
+query!(AnimeReview {
+    /// Only entries with any selected type. Multiple values match any selected type.
+    anime_type: Vec<AnimeType>:(|_, v| query_vec("type", v)),
+    /// Exclude entries with any selected type. Multiple values exclude any selected type.
+    anime_type_exclude: Vec<AnimeType>:(|_, v| query_vec("type_exclude", v)),
+
+    /// Only entries with any selected status. Multiple values match any selected status.
+    status: Vec<AnimeStatus>:query_vec,
+    /// Exclude entries with any selected status. Multiple values match any selected status.
+    status_exclude: Vec<AnimeStatus>:query_vec,
+
+    *custom:rating:RatingQuery,
+
+    /// Only entries with any selected source material. Multiple values match any selected source.
+    source: Vec<AnimeSource>:query_vec,
+    /// Exclude entries with any selected source material. Multiple values match any selected source.
+    source_exclude: Vec<AnimeSource>:query_vec,
+
+    *custom:genre_sub:GenreSubQuery,
+
+    /// List of produces to filter by. Use the ID of the producer.
+    producers: Vec<u32>:query_vec,
+    /// List of produces to filter by. Use the ID of the producer.
+    producers_exclude: Vec<u32>:query_vec,
+
+    /// Only content that has been written by this MAL username. Matches the full username
+    username: String,
+    /// Filter by what the review overall thinks.
+    sentiment: Vec<Sentiment>: query_vec,
+    /// Only reviews with at least [ReviewQuery::min_reaction_count] reactions of all of the selected.
+    reaction: Vec<ReviewReactionEnum>: query_vec,
+    /// Minimum reactions of each selected kin, Inclusive.
+    min_reaction_count: u32,
+    /// Minimum total reactions on the review, Inclusive. Uses [Review::reactions::overall](crate::schemas::reviews::ReviewReaction::overall) as the counter.
+    min_reactions: u32,
+    /// Maximum total reactions on the review, Inclusive. Uses [Review::reactions::overall](crate::schemas::reviews::ReviewReaction::overall) as the counter.
+    max_reactions: u32,
+    /// Include reviews written before all episodes have been watched. Preliminary reviews are left out if this is not set.
+    preliminary: OnlyBool,
+    /// Include reviews which might contain spoilers. Spoiler reviews are left out if this is not set.
+    spoilers: OnlyBool,
+
+    /// Only reviews of the selected anime ids.
+    anime_ids: Vec<u32>: query_vec,
+    /// Exclude reviews of the selected anime ids
+    exclude_ids: Vec<u32>: query_vec,
+
+    *custom:score:ScoreQuery,
+
+    /// Maximum reviews per anime across the filtered results. The active sorting chooses which reviews to keep before pagination
+    max_per_entry:usize,
+
+    /// Filter by MAL Debut-season classification. Multiple seasons match any.
+    season: Vec<Season>:query_vec,
+    /// Filter by MAL's debut-season year. This can differ from the calendar start year. Multiple years match any selected year; with season, any selected season of any selected year matches.
+    season_year: Vec<u32>:query_vec,
+}, {
+    username: "Username cannot be more than 30 characters": (|u: &String| u.len() > 30),
+    season_year: "All elements must be between 1 (inclusive) and 9999 (inclusive)": (|sy: &[u32]| sy.iter().any(|sy| *sy < 1 || *sy > 9999)),
+    /il/ min_reaction_count: 1,
+    /v/  anime_ids:1,
+    /vl/ anime_ids:25,
+    /v/  exclude_ids:1,
+    /vl/ exclude_ids:1000,
+    /il/ max_per_entry:1,
+    /vl/ season_year:25,
+}, {
+    /min_reaction_count:reaction,
+});
+query_extension!(AnimeReview, Rating);
+query_extension!(AnimeReview, GenreSub);
+query_extension!(AnimeReview, Score);
 
 query!(News {
     /// The name of the article to search for

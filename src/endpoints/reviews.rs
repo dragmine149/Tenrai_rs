@@ -8,7 +8,9 @@ impl TenraiAPI {
     /// Get the latest anime reviews.
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/reviews/GET/reviews/anime>
-    pub async fn reviews_anime_recent(
+    #[doc(alias = "reviews_anime_recent")]
+    #[doc(alias = "anime_reviews")]
+    pub async fn reviews_anime(
         &self,
         query: TopReviewQuery,
     ) -> crate::Result<TenraiPaginatorResponse<Review>> {
@@ -20,7 +22,9 @@ impl TenraiAPI {
     /// Get the latest manga reviews.
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/reviews/GET/reviews/manga>
-    pub async fn reviews_manga_recent(
+    #[doc(alias = "reviews_manga_recent")]
+    #[doc(alias = "manga_reviews")]
+    pub async fn reviews_manga(
         &self,
         query: TopReviewQuery,
     ) -> crate::Result<TenraiPaginatorResponse<Review>> {

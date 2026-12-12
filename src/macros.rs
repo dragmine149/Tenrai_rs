@@ -364,6 +364,18 @@ macro_rules! query_extension {
 			page: u32,
 		});
 	};
+	($query:ident, GenreSub) => {
+		query_extension!($query, GenreSub, {
+			genres: Vec<u32>,
+			genres_exclude: Vec<u32>,
+		});
+	};
+	($query:ident, Rating) => {
+		query_extension!($query, Rating, {
+			rating: Vec<AgeRating>,
+			rating_exclude: Vec<AgeRating>,
+		});
+	};
 
     ($query: ident, $helper: ident, {$($value:ident:$var_type:ty,)*}) => {
         pastey::paste! {
