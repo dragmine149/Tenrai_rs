@@ -19,9 +19,10 @@ use tenrai::{
         query::{
             AdaptedQuery, AdaptedQueryBuilder, AnimeQuery, AnimeQueryBuilder, CharacterQuery,
             CharacterQueryBuilder, CompanyQuery, CompanyQueryBuilder, EpisodeQuery,
-            EpisodeQueryBuilder, GenreQuery, GenreQueryBuilder, IdsQueryHelper, MangaQuery,
-            MangaQueryBuilder, NewsArticleQuery, NewsArticleQueryBuilder, NoScoreQueryHelper,
-            PeopleQuery, PeopleQueryBuilder, ReviewQuery, ReviewQueryBuilder, ScheduleQuery,
+            EpisodeQueryBuilder, GenreQuery, GenreQueryBuilder, GenreSubQueryHelper,
+            IdsQueryHelper, MangaQuery, MangaQueryBuilder, NewsArticleQuery,
+            NewsArticleQueryBuilder, NoScoreQueryHelper, PeopleQuery, PeopleQueryBuilder,
+            RatingQueryHelper, ReviewQuery, ReviewQueryBuilder, ScheduleQuery,
             ScheduleQueryBuilder, ScoreQueryHelper, SeasonalQuery, SeasonalQueryBuilder,
             SfwQueryHelper, StackQuery, StackQueryBuilder, TopAnimeQuery, TopAnimeQueryBuilder,
             TopCharacterQuery, TopCharacterQueryBuilder, TopEpisodeQuery, TopEpisodeQueryBuilder,

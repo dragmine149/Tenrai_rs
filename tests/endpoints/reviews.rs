@@ -8,7 +8,7 @@ TestPaginator!(
     review_anime_recent,
     (async |client: &TenraiAPI, page| {
         client
-            .reviews_anime_recent(
+            .reviews_anime(
                 TopReviewQuery::builder()
                     .page(page)
                     .limit(100_u32)
@@ -22,7 +22,7 @@ TestPaginator!(
     review_manga_recent,
     (async |client: &TenraiAPI, page| {
         client
-            .reviews_manga_recent(
+            .reviews_manga(
                 TopReviewQuery::builder()
                     .page(page)
                     .limit(100_u32)

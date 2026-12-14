@@ -1,13 +1,16 @@
 //! Tests related to various utils aspects. Kinda not meant to be testing one specific endpoint.
 
-use std::{fs::OpenOptions, io::Read, time::Duration};
-
 use crate::build_client;
+use std::{fs::OpenOptions, io::Read, time::Duration};
 use tenrai::schemas::{
     anime::AnimeType,
     common::AgeRating,
-    query::{AnimeQuery, IdsQueryHelper, ScoreQuery, SfwQueryHelper, YearQueryHelper},
+    query::{
+        AnimeQuery, IdsQueryHelper, RatingQueryHelper, ScoreQuery, SfwQueryHelper, YearQueryHelper,
+    },
 };
+
+mod test_parameters;
 
 /// Test to see if the error response works.
 /// *as no test should error*
