@@ -5,8 +5,7 @@ use crate::{
         anime::{Anime, AnimeEpisode, AnimeStatistics, AnimeVideo, AnimeVideoEpisode, ThemeSongs},
         article::{Article, NewsArticle},
         common::{
-            External, Forum, Images, MoreInfo, Recommendation, RelationDetails,
-            StatsHistory,
+            External, Forum, Images, MoreInfo, Recommendation, RelationDetails, StatsHistory,
         },
         people::{AnimeStaff, Character},
         query::{

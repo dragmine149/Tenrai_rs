@@ -305,8 +305,10 @@ query!(Anime {
     /// Only entries with this member count or lower
     max_members: u32,
     /// Only entries with this favourite count or higher
+    #[doc(alias = "min_favourites")]
     min_favorites: u32,
     /// Only entries with this favourite count or lower
+    #[doc(alias = "max_favourites")]
     max_favorites: u32,
     /// Only entries with this episode count or higher
     min_episodes: u32,

@@ -215,8 +215,9 @@ impl TenraiAPI {
     fn default_client() -> Client {
         Client::builder()
             .user_agent(format!(
-                "Tenrai Rust Client - {}",
-                env!("CARGO_PKG_VERSION")
+                "Tenrai Rust Client - {} ({})",
+                env!("CARGO_PKG_VERSION"),
+                env!("CARGO_PKG_HOMEPAGE")
             ))
             .build()
             .unwrap()

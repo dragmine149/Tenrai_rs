@@ -281,7 +281,7 @@ macro_rules! query {
     	*$value < $condition
     };
     (@condition_reason /v/ $v:ident, $condition:expr) => {
-    	format!("All values of \"{}\" must be greater than \"{}\"", stringify!($v), $condition)
+    	format!("All values of \"{}\" must be greater than or equal to \"{}\"", stringify!($v), $condition)
     };
     (@condition_reason /vl/ $v:ident, $condition:expr) => {
     	format!("Can only have a max of {} {}(s)", $condition, stringify!($v))
