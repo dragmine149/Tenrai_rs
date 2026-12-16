@@ -5,31 +5,53 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  Test:
+  Build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - run: rustup toolchain install stable --profile minimal
-
       - uses: Swatinem/rust-cache@v2
-
       - name: Build Tests
         run: cargo build --tests
+
+  Test:
+    needs: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal
+      - uses: Swatinem/rust-cache@v2
       - name: Run Tests
         run: cargo test --verbose --features=test -- --include-ignored --skip _ids _paginator
+
+  TestPaginators:
+    needs: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal
+      - uses: Swatinem/rust-cache@v2
       - name: Run Tests (Paginators)
         run: cargo test --verbose --features=test _paginator -- --include-ignored
 
-  Test_Docs:
+  TestEndpoints:
+    needs: Build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - run: rustup toolchain install stable --profile minimal
-
       - uses: Swatinem/rust-cache@v2
+      - name: Run Tests (endpoints)
+        run: tests/endpoints.sh
 
+  Test_Docs:
+    needs: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal
+      - uses: Swatinem/rust-cache@v2
       - name: Test docs
         run: cargo test --doc
-
       - name: Build docs
         run: RUSTFLAGS="-D warnings" cargo doc
