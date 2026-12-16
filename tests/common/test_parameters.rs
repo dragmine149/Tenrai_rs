@@ -1,6 +1,11 @@
+use fs2::FileExt;
 use regex::Regex;
 use reqwest::Client;
-use std::{collections::HashMap, sync::OnceLock};
+use std::{
+    collections::HashMap,
+    fs::{File, OpenOptions},
+    io::{Read, Seek, SeekFrom, Write},
+};
 use tenrai::schemas::{
     anime::OrderBy,
     common::{Date, Nulls, SortDirection},
@@ -10,20 +15,15 @@ use tenrai::schemas::{
         ScoreQueryHelper, SfwQueryHelper, YearQueryHelper,
     },
 };
-use tokio::runtime::Runtime;
-
-static ENDPOINT_DATA: OnceLock<HashMap<String, Vec<String>>> = OnceLock::new();
-
 fn client() -> Client {
-    let client = Client::builder()
+    Client::builder()
         .user_agent(format!(
             "Tenrai Rust Client (Tests) - {} ({})",
             env!("CARGO_PKG_VERSION"),
             env!("CARGO_PKG_HOMEPAGE")
         ))
         .build()
-        .unwrap();
-    client
+        .unwrap()
 }
 
 async fn fetch_endpoints() -> Vec<String> {
@@ -61,7 +61,9 @@ async fn fetch_parameters(endpoint: &String) -> Vec<String> {
         .collect()
 }
 
-async fn get_data() -> HashMap<String, Vec<String>> {
+#[tokio::test]
+#[ignore = "Please run via the script tests/endpoints.sh"]
+async fn test_data_param_get() {
     let mut data = HashMap::new();
 
     for endpoint in fetch_endpoints().await {
@@ -78,19 +80,75 @@ async fn get_data() -> HashMap<String, Vec<String>> {
             .to_owned();
         data.insert(name, params);
     }
-    data
+
+    let mut file = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(true)
+        .open("tests/common/endpoints.json")
+        .expect("Failed to open file");
+
+    file.set_len(0).expect("Failed to reset file (len)");
+    file.seek(SeekFrom::Start(0))
+        .expect("Failed to reset file (seek)");
+    file.write_all(&serde_json::to_vec(&data).expect("How??"))
+        .expect("Failed to re-write file");
+    file.sync_all().expect("Failed to flush data");
 }
-fn get_endpoint_params(endpoint: &String) -> Vec<String> {
-    ENDPOINT_DATA
-        .get_or_init(|| {
-            let runtime = Runtime::new().expect("Failed creating runtime");
-            let data = runtime.block_on(get_data());
-            println!("{data:#?}");
-            data
-        })
-        .get(endpoint)
-        .unwrap_or_else(|| panic!("No endpoint found! ({endpoint})"))
-        .to_owned()
+
+fn read_endpoint_file(file: &mut File, endpoint: &String) -> Vec<String> {
+    let mut contents = String::new();
+    file.read_to_string(&mut contents)
+        .expect("Failed to read file");
+
+    let mut data: HashMap<String, Vec<String>> =
+        serde_json::from_str(&contents).expect("Failed to convert endpoints to json");
+
+    let params = data
+        .remove(endpoint)
+        .unwrap_or_else(|| panic!("Endpoint not found: {endpoint}!"));
+    file.set_len(0).expect("Failed to reset file (len)");
+    file.seek(SeekFrom::Start(0))
+        .expect("Failed to reset file (seek)");
+
+    file.write_all(&serde_json::to_vec(&data).expect("How??"))
+        .expect("Failed to re-write file");
+    file.sync_all().expect("Failed to flush data");
+
+    params
+}
+
+fn get_endpoints_params_file(endpoint: &String) -> Vec<String> {
+    let mut file = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open("tests/common/endpoints.json")
+        .expect(
+            "Failed to open endpoints. Please run this via the helper script (tests/endpoints.sh)",
+        );
+
+    file.lock_exclusive().expect("Failed to lock endpoints");
+    let result = read_endpoint_file(&mut file, endpoint);
+    file.unlock().expect("Failed to unlock file");
+    result
+}
+
+#[test]
+#[ignore = "Please run via the script tests/endpoints.sh"]
+fn test_data_param_all() {
+    let mut file = OpenOptions::new()
+        .read(true)
+        .open("tests/common/endpoints.json")
+        .expect(
+            "Failed to open endpoints. Please run this via the helper script (tests/endpoints.sh)",
+        );
+    let mut content = String::new();
+    file.read_to_string(&mut content)
+        .expect("Failed to read file");
+    let data: HashMap<String, Vec<String>> =
+        serde_json::from_str(&content).expect("Failed to translate json");
+    assert_eq!(data.len(), 0);
 }
 
 /// Another macro dedicated to making tests...
@@ -123,8 +181,9 @@ macro_rules! ParamTest {
     }) => {
         pastey::paste! {
             #[test]
+            #[ignore = "Please run via the script tests/endpoints.sh"]
             pub fn [<test_param_ $endpoint>]() {
-            	let mut params = get_endpoint_params(&stringify!($endpoint).replace("_", "-"));
+            	let mut params = get_endpoints_params_file(&stringify!($endpoint).replace("_", "-"));
           		$(
             		{
 	              		let mut builder = $builder::default();
@@ -218,14 +277,3 @@ ParamTest!(anime, AnimeQueryBuilder, {
     |builder: &mut AnimeQueryBuilder| {builder.page(0_u32);},
     |builder: &mut AnimeQueryBuilder| {builder.limit(0_u32);},
 });
-
-#[tokio::test]
-pub async fn test_parameters() {
-    // TenraiAPI::anime_search(&self, query)
-    // AnimeQuery::builder().query("e");
-    // let mut params = get_endpoint_params(&"anime-search".to_string());
-    // assert!(params.iter().position(|v| v == "q").is_some());
-
-    get_data().await;
-    assert!(false)
-}

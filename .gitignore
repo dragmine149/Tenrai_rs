@@ -1,2 +1,5 @@
 /target
 Cargo.lock
+
+# Generated via tests/common/test_paramaters.rs
+tests/common/endpoints.json
