@@ -23,7 +23,8 @@ This is also a big update, kinda on the scale of [v1.0.0](<changelog#1.0.0 (v1.0
 	- **Added** `new`, `From<&str>`, `From<String>` methods
 	- **Added** `to_full_string` method as an alternative for `fmt` methods.
 	- **Changed** `Date` types to be more fitting of their true representation. (*you don't need a u32 for a u4*)
-- **Added** `From<bool>` for `OnlyBool` (*you're not getting a reverse bc of `Only`*)
+- **Added** `From<bool>` for `OnlyBool`
+	- `TryFrom<OnlyBool> for bool` is the reverse. `From<OnlyBool> for bool` doesn't exist because of `OnlyBool::Only`
 - URL now gets **logged** via `log::debug` on every request. (*see log feature*)
 - **Added** `producer_*` aliases to `company_*` endpoint methods.
 - **Publicisied** `TenraiAPI.server_key` (*no reason to have it private*)

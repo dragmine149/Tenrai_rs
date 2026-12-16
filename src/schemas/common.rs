@@ -228,6 +228,17 @@ impl From<bool> for OnlyBool {
         }
     }
 }
+impl TryFrom<OnlyBool> for bool {
+    type Error = String;
+
+    fn try_from(value: OnlyBool) -> Result<Self, Self::Error> {
+        match value {
+            OnlyBool::False => Ok(false),
+            OnlyBool::True => Ok(true),
+            OnlyBool::Only => Err("Not a valid value".to_string()),
+        }
+    }
+}
 
 /// Images used on the website.
 #[derive(Debug, Serialize, Deserialize, PartialEq, Eq)]
