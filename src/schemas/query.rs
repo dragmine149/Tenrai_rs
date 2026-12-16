@@ -232,7 +232,7 @@ query!(
 query!(
     /// Sub query for age rating
     Rating {
-        /// Only entries with any selected rating. Multiple values match any selected rating.
+        /// Only {{STRUCT}} with any selected rating. Multiple values match any selected rating.
         rating: Vec<AgeRating>:query_vec,
         /// Exclude entries with any selected rating. Multiple values match any selected rating.
         rating_exclude: Vec<AgeRating>:query_vec,

@@ -38,6 +38,7 @@ strum_macros = "0.28"
 derive_builder = "0.20"
 pastey = "0.2"
 sealed = "0.7"
+tenrai_macros = { path = "tenrai_macros/" }
 
 # Used for making the requests
 reqwest = { version = "0.13", features = ["json"] }

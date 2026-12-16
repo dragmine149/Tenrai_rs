@@ -128,6 +128,9 @@ macro_rules! query {
         	// deals with the main struct. This is what contains the data after everything.
             #[derive(Debug, Default, Builder, Clone)]
             #[builder(build_fn(validate = "Self::validate"))]
+            #[builder_impl_attr(tenrai_macros::struct_docs($name))]
+            #[builder_struct_attr(tenrai_macros::struct_docs($name))]
+            #[tenrai_macros::struct_docs]
             $(#[$query_meta])*
             pub struct [<$name:upper_camel Query>] {
             	$(
@@ -137,6 +140,7 @@ macro_rules! query {
                 )*
             }
             #[doc = "Helper functions for interacting with " [<$name:upper_camel Query>]]
+            #[tenrai_macros::struct_docs]
             impl [<$name:upper_camel Query>] {
             	/// Create a new builder object
              	#[must_use = "Finish the builder with `.build()`"]

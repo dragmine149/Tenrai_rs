@@ -1,0 +1,83 @@
+use proc_macro::TokenStream;
+use quote::{ToTokens, quote};
+use syn::{Attribute, Expr, Ident, Item, Lit, Meta, parse_macro_input};
+
+fn replace_doc(attr: &mut Attribute, name: &str) {
+    if !attr.path().is_ident("doc") {
+        return;
+    }
+
+    let Meta::NameValue(meta) = &attr.meta else {
+        return;
+    };
+
+    let Expr::Lit(expr_lit) = &meta.value else {
+        return;
+    };
+
+    let Lit::Str(doc) = &expr_lit.lit else {
+        return;
+    };
+
+    let replaced = doc.value().replace("{{STRUCT}}", name);
+    *attr = syn::parse_quote!(#[doc = #replaced]);
+}
+
+fn replace_attrs(attrs: &mut [Attribute], name: &str) {
+    for attr in attrs {
+        replace_doc(attr, name);
+    }
+}
+
+#[proc_macro_attribute]
+pub fn struct_docs(args: TokenStream, input: TokenStream) -> TokenStream {
+    let name = if args.is_empty() {
+        None
+    } else {
+        let ident = parse_macro_input!(args as Ident);
+        Some(ident.to_string())
+    };
+
+    let mut item = parse_macro_input!(input as Item);
+
+    let default_name = match &item {
+        Item::Struct(item_struct) => item_struct.ident.to_string(),
+        Item::Impl(item_impl) => item_impl.self_ty.to_token_stream().to_string(),
+        _ => {
+            return syn::Error::new_spanned(item, "`struct_doc` supports structs and impl blocks")
+                .to_compile_error()
+                .into();
+        }
+    };
+
+    let name = name.as_deref().unwrap_or(&default_name);
+
+    match &mut item {
+        Item::Struct(item_struct) => {
+            replace_attrs(&mut item_struct.attrs, name);
+            for field in &mut item_struct.fields {
+                replace_attrs(&mut field.attrs, name);
+            }
+        }
+        Item::Impl(item_impl) => {
+            replace_attrs(&mut item_impl.attrs, name);
+            for impl_item in &mut item_impl.items {
+                match impl_item {
+                    syn::ImplItem::Fn(item_fn) => {
+                        replace_attrs(&mut item_fn.attrs, name);
+                    }
+                    syn::ImplItem::Const(item_const) => {
+                        replace_attrs(&mut item_const.attrs, name);
+                    }
+                    syn::ImplItem::Type(item_type) => {
+                        replace_attrs(&mut item_type.attrs, name);
+                    }
+                    _ => {}
+                }
+            }
+        }
+        _ => unreachable!(),
+    }
+
+    quote!(#item).into()
+}
