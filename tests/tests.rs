@@ -2,7 +2,6 @@ mod common;
 mod endpoints;
 
 use std::time::Duration;
-
 use tenrai::TenraiAPI;
 
 /// Build a client. This is used in every test.
