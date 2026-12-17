@@ -3,14 +3,23 @@
 cd `dirname $0`
 cd ..
 
+check_success() {
+	local success=$1
+	if [ $success -ne 0 ]; then
+		exit $success
+	fi
+}
+
+
 cargo nextest run --features=test test_data_param_get -- --ignored
 if [ ! -f tests/common/endpoints.json ]; then
 	echo "Test failed, no data file"
 	exit 1
 fi
 cargo nextest run --features=test test_param_ -- --ignored
+check_success $?
 
-# Technically not needed check but eh.
-if [ $? -eq 0 ]; then
-	cargo nextest run --features=test test_data_param_all -- --ignored
-fi
+cargo nextest run --features=test test_data_param_all -- --ignored
+check_success $?
+
+exit 0
