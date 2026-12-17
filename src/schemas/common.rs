@@ -57,7 +57,7 @@ impl Date {
     /// use tenrai::schemas::common::Date;
     ///
     /// let today = Date::new(2026, 11, None);
-    /// assert_eq!(today.to_full_date(), "2026-11-01");
+    /// assert_eq!(today.to_full_string(), "2026-11-01");
     /// ```
     pub fn to_full_string(&self) -> String {
         format!(
@@ -228,14 +228,18 @@ impl From<bool> for OnlyBool {
         }
     }
 }
+/// Converts [OnlyBool] back into a boolean.
+///
+/// # Returns
+/// Ok when a conversion can be made, otherwise returns an error of an empty value.
 impl TryFrom<OnlyBool> for bool {
-    type Error = String;
+    type Error = ();
 
     fn try_from(value: OnlyBool) -> Result<Self, Self::Error> {
         match value {
             OnlyBool::False => Ok(false),
             OnlyBool::True => Ok(true),
-            OnlyBool::Only => Err("Not a valid value".to_string()),
+            OnlyBool::Only => Err(()),
         }
     }
 }
