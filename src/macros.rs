@@ -106,6 +106,25 @@ macro_rules! generic_type {
 /// The addition of `/` at the front does the opposite. If `some_field_h` is present, then `some_field_c` must be present. Hence in a sense, by having `some_field_h` enabled. `some_field_a` cannot be enabled. *in the above case*
 ///
 /// Due to being an extension, it's completely optional and can just not be provided. If provided though, it must have at least one exclusive value *just to make it worth while providing it*
+///
+/// # Documentation
+/// Documentation works as "normal" for the most part. All formms of `meta` are allowed ontop of any elemenent. For example:
+/// ```
+/// use crate::query;
+///
+/// query!(
+/// /// Some Documentation for this custom query
+/// Custom {
+///     /// This is generic documentation for {{STRUCT}}
+///     some_field: bool,
+///     /// And this is just an aliased field
+///     #[doc(alias="some_alias")]
+///     some_field: bool
+/// },
+/// {});
+/// ```
+/// The only unique bit is the ability to use `{{STRUCT}}` in replace for the name of the struct, this is especially useful in sub-queries as the name of the parent query will be used instead.
+///
 /// # Derives
 /// All types must implement `Debug, Display, Default, Clone`. *rust gets annoyed otherwise*
 #[macro_export]
@@ -136,7 +155,7 @@ macro_rules! query {
             	$(
              		$(#[$field_meta])*
              		#[builder(setter(into, strip_option $(,$custom)?), default)]
-                    $var: Option<$var_type>,
+                    pub(crate) $var: Option<$var_type>,
                 )*
             }
             #[doc = "Helper functions for interacting with " [<$name:upper_camel Query>]]
@@ -240,7 +259,7 @@ macro_rules! query {
 
             // see query_extension
             #[doc="Helper trait for adding " $name " to another query\n\nThis is a sealed trait and cannot be implemented."]
-            #[sealed::sealed]
+            #[sealed::sealed(pub(in super))]
             pub trait [<$name:upper_camel QueryHelper>] {
             	$(
              		$(#[$field_meta])*
