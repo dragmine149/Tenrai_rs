@@ -9,6 +9,15 @@ The major version will be supported for as long as it's online. Minor versions a
 
 See [Changelog](./changelog.md) for how the two versions link.
 
+## Version 1.3
+The next major crate version will be `1.3`, which can be currently tested by using the main branch.
+
+`v1.3` aims for the following:
+- Bringing the crate upto date with the latest API version (from `v1.0.25`)
+- Complete documentation (and better documentation)
+
+After `v1.3`, updates are unlikely to happen until the API updates (wherever that be a `.z` update or v2)
+
 # Feature Flags
 <details>
   <summary>auto_retry (default)</summary>
@@ -85,3 +94,4 @@ A common case is `type` due to being a keyword in rust. Other renames have been 
 Contribtuions are welcome, however please open an issue first for anything that is not of the following list:
 - Updating API Versions
 - Fixing inconsistencies with the official documentation.
+	- NOTE: Some documentation has been rewritten slightly. This is only meant for missing docs/different method docs on said method.
