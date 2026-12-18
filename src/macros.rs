@@ -260,6 +260,7 @@ macro_rules! query {
             // see query_extension
             #[doc="Helper trait for adding " $name " to another query\n\nThis is a sealed trait and cannot be implemented."]
             #[sealed::sealed(pub(in super))]
+            #[tenrai_macros::struct_docs($name)]
             pub trait [<$name:upper_camel QueryHelper>] {
             	$(
              		$(#[$field_meta])*
