@@ -153,8 +153,8 @@ macro_rules! query {
             $(#[$query_meta])*
             pub struct [<$name:upper_camel Query>] {
             	$(
-             		$(#[$field_meta])*
              		#[builder(setter(into, strip_option $(,$custom)?), default)]
+               		// this can not be super private bc traits require it.
                     pub(crate) $var: Option<$var_type>,
                 )*
             }
