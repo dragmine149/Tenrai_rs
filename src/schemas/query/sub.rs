@@ -198,3 +198,19 @@ query!(
         rating_exclude: "Rating Exclude cannot be None": (|r: &[AgeRating]| r.contains(&AgeRating::None)),
     }
 );
+
+query!(
+    /// Sub query for query parameters
+    Query {
+        /// The name of the {{STRUCT}} to search for
+        query: String:(|_, v| format!("q={v}")),
+        /// Only {{STRUCT}} whose title starts with this letter. Cannot be combined with [MagazineQuery::query].
+        letter: char,
+    },
+    {
+        query: "Query length is too long": (|q: &String| q.len() > 300),
+    },
+    {
+        query:letter,
+    }
+);

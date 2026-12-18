@@ -19,6 +19,7 @@ use crate::{
             AnimeCreditRole, CharacterOrder, CharacterRole, MangaAuthorRole, PeopleOrder,
             StaffPosition,
         },
+        // sub would normally be in this file, hence why we import everything.
         query::sub::*,
         query_vec,
         reviews::{ReviewOrder, ReviewReactionEnum, ReviewSort, Sentiment},
@@ -1667,11 +1668,7 @@ query!(Genre {
 query_extension!(Genre, Sfw);
 
 query!(Magazine {
-    /// The name of the magazine to search for
-    query: String:(|_, v| format!("q={v}")),
-    /// Only magazines whose title starts with this letter. Cannot be combined with [MagazineQuery::query].
-    letter: char,
-
+	*custom:query:QueryQuery,
     *custom:sfw:SfwQuery,
     /// How to sort the results
     order_by: MagazineOrder,
@@ -1679,11 +1676,8 @@ query!(Magazine {
     sort: SortDirection,
 
     *custom:page:PageQuery,
-}, {
-    query: "Query length is too long": (|q: &String| q.len() > 300),
-}, {
-    query:letter,
-});
+}, {});
+query_extension!(Magazine, Query);
 query_extension!(Magazine, Sfw);
 query_extension!(Magazine, Page);
 

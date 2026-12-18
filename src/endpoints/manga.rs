@@ -4,16 +4,15 @@ use crate::{
         TenraiIncludesResponse, TenraiPaginatorResponse, TenraiResponse,
         article::{Article, NewsArticle},
         common::{
-            External, Forum, Images, MoreInfo, Recommendation, RelationDetails,
-            StatsHistory,
+            External, Forum, Images, MoreInfo, Recommendation, RelationDetails, StatsHistory,
         },
         filter::BasicInfo,
         manga::{Manga, MangaStatistics},
         people::Character,
         query::{
             AdaptedQuery, ArticleQuery, BasicQuery, ExtendedDetailsQuery, ForumQuery,
-            MagazineQuery, MangaQuery, NewsArticleQuery, RecommendationQuery,
-            ReviewQuery, SfwQuery, StackQuery, StatsHistoryQuery,
+            MagazineQuery, MangaQuery, NewsArticleQuery, RecommendationQuery, ReviewQuery,
+            SfwQuery, StackQuery, StatsHistoryQuery,
         },
         reviews::Review,
         stacks::Stack,
@@ -270,7 +269,10 @@ impl TenraiAPI {
     pub async fn magazines(
         &self,
         query: MagazineQuery,
-    ) -> crate::Result<TenraiResponse<Vec<BasicInfo>>> {
-        Ok(self.request(format!("magazines{query}")).await?.result()?)
+    ) -> crate::Result<TenraiPaginatorResponse<BasicInfo>> {
+        Ok(self
+            .request(format!("magazines{query}"))
+            .await?
+            .result_paginator()?)
     }
 }

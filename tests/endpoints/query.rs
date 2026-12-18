@@ -20,15 +20,16 @@ use tenrai::{
             AdaptedQuery, AdaptedQueryBuilder, AnimeQuery, AnimeQueryBuilder, CharacterQuery,
             CharacterQueryBuilder, CompanyQuery, CompanyQueryBuilder, EpisodeQuery,
             EpisodeQueryBuilder, GenreQuery, GenreQueryBuilder, GenreSubQueryHelper,
-            IdsQueryHelper, MangaQuery, MangaQueryBuilder, NewsArticleQuery,
-            NewsArticleQueryBuilder, NoScoreQueryHelper, PeopleQuery, PeopleQueryBuilder,
-            RatingQueryHelper, ReviewQuery, ReviewQueryBuilder, ScheduleQuery,
-            ScheduleQueryBuilder, ScoreQueryHelper, SeasonalQuery, SeasonalQueryBuilder,
-            SfwQueryHelper, StackQuery, StackQueryBuilder, TopAnimeQuery, TopAnimeQueryBuilder,
-            TopCharacterQuery, TopCharacterQueryBuilder, TopEpisodeQuery, TopEpisodeQueryBuilder,
-            TopMangaQuery, TopMangaQueryBuilder, TopPeopleQuery, TopPeopleQueryBuilder,
-            TopRecommendationsQuery, TopRecommendationsQueryBuilder, TopReviewQuery,
-            TopReviewQueryBuilder, TopVideoQuery, TopVideoQueryBuilder, YearQueryHelper,
+            IdsQueryHelper, MagazineQuery, MagazineQueryBuilder, MangaQuery, MangaQueryBuilder,
+            NewsArticleQuery, NewsArticleQueryBuilder, NoScoreQueryHelper, PeopleQuery,
+            PeopleQueryBuilder, QueryQueryHelper, RatingQueryHelper, ReviewQuery,
+            ReviewQueryBuilder, ScheduleQuery, ScheduleQueryBuilder, ScoreQueryHelper,
+            SeasonalQuery, SeasonalQueryBuilder, SfwQueryHelper, StackQuery, StackQueryBuilder,
+            TopAnimeQuery, TopAnimeQueryBuilder, TopCharacterQuery, TopCharacterQueryBuilder,
+            TopEpisodeQuery, TopEpisodeQueryBuilder, TopMangaQuery, TopMangaQueryBuilder,
+            TopPeopleQuery, TopPeopleQueryBuilder, TopRecommendationsQuery,
+            TopRecommendationsQueryBuilder, TopReviewQuery, TopReviewQueryBuilder, TopVideoQuery,
+            TopVideoQueryBuilder, YearQueryHelper,
         },
         reviews::{Review, ReviewReactionEnum, Sentiment},
         schedules::ScheduleDayFilter,
@@ -633,5 +634,18 @@ TestQuery!(manga_genres, GenreQuery,
     (|res: TenraiResponse<Vec<BasicInfo>>| res.data.len()),
     {
         filter:(|builder: &mut GenreQueryBuilder,_| {builder.filter(GenreFilter::Demographics);}),
+    }
+);
+
+TestQuery!(
+    magazines,
+    MagazineQuery,
+    (async |client: &TenraiAPI, query: MagazineQuery| client.magazines(query).await),
+    (|res: TenraiPaginatorResponse<BasicInfo>| res.pagination.items.unwrap().total),
+    {
+        query:(|builder: &mut MagazineQueryBuilder, rng: &mut ThreadRng| {builder.query((0..7).map(|_| rng.sample(Alphabetic) as char).collect::<String>());}),
+        letter:(|builder: &mut MagazineQueryBuilder, rng: &mut ThreadRng| {builder.letter(rng.sample(Alphabetic) as char);}),
+        sfw:(|builder: &mut MagazineQueryBuilder, _| {builder.sfw(true);}),
+        sfw_strict:(|builder: &mut MagazineQueryBuilder, _| {builder.sfw_strict(true);}),
     }
 );

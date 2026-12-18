@@ -399,6 +399,12 @@ macro_rules! query_extension {
 			rating_exclude: Vec<AgeRating>,
 		});
 	};
+	($query:ident, Query) => {
+		query_extension!($query, Query, {
+			query: String,
+			letter: char,
+		});
+	};
 
     ($query: ident, $helper: ident, {$($value:ident:$var_type:ty,)*}) => {
         pastey::paste! {
