@@ -29,6 +29,63 @@ Currently, the following status codes are auto-retried:
 
 </details>
 <details>
+  <summary>Categorisation (default)</summary>
+
+Splits up all query parameters into categories. *with some exceptions*
+For example, this turns something like:
+```rs
+// For example, this turns
+AnimeQuery::builder()
+	.page(200_u32)
+	.limit(30_u32)
+	.query("some query")
+	.sfw(true)
+	.build();
+// into
+AnimeQuery::builder()
+	.page(|page| page.page(200_u32).limit(30_u32))
+	.search(|search| search.query("some query"))
+	.sfw(|sfw| sfw.sfw(true))
+	.build();
+// or
+AnimeQuery::builder()
+	.page()
+		.page(200_u32)
+		.limit(30_u32)
+		.finish()
+	.search()
+		.query("some query")
+		.finish()
+	.sfw()
+		.sfw(true)
+		.finish()
+	.build()
+```
+There will never be any sub-categories. And all categorise will have aliases assigned to them in order to find sub-parameters easier.
+Categorise will follow those shown on official docs first, and splitting up where necessary. 
+
+This does not change how the request is made. Just how the code is written.
+
+## Exceptions
+In the following cases, they will not be categorised:
+- When there is too little parameters
+	- However, if a previous category exists, that will still be made.
+- When the left other parameters don't go into any category.
+	- Kinda just an "other"
+
+</details>
+<details>
+  <summary>sfw / sfw_strict</summary>
+
+By default, `sfw` and `sfw_strict` are not enabled for any request. Requiring the passing of the related parameter.
+By enabling these features, this makes the related parameters enabled by default. 
+
+When enabled, doing `.sfw(true)` will do nothing, however doing `.sfw(false)` is still possible.
+
+Note that the related feature will always be passed, whereas without the feature it is only passed when specified. (API defaults to false)
+
+</details>
+<details>
   <summary>custom</summary>
 
 The custom feature should rarely be required. It exposes a function allowing direct access to the request function without any verification checks.
@@ -78,6 +135,7 @@ Like the `strict` feature. This is also intended for development work. Enables t
 - rate
 
 </details>
+
 
 # Documentation
 Everything has been documentated in line with the [official API documentation](https://api.tenrai.org/documentation)
