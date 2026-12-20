@@ -34,70 +34,68 @@
 //! - read-only fields when not in builder mode.
 
 query_v2!(
-	SearchList {
-		query: String: (|_, v| format!("q={v}")),
-		letter: char,
-		synopsis: String,
-	}
-)
+    SearchList {
+        query: String: (|_, v| format!("q={v}")),
+        letter: char,
+        synopsis: String,
+    }
+);
 query_v2!(
-	Genres {
-		genres: Vec<u32>:query_vec,
-	}
-)
-query_v2!(
-	Content {
-		sfw: bool,
-		sfw_strict: bool,
-	}
-)
+    Genres {
+        genres: Vec<u32>:query_vec,
+    }
+);
+query_v2!(Content {
+    sfw: bool,
+    sfw_strict: bool,
+});
 
 query_v2!(
-	/// This is some test desription
-	AnimeExample {
-		// this gets everything from the query.
-		// However, can have extra documentation
-		search_list: *,
-		type_status: {},
-		genres: {},
-		credits: {},
-		// in some cases, a category is allowed.
-		va: {
-			// these are like normal.
-			voice_actors: Vec<u32>,
-			voice_language: Vec<VoiceLanguage>,
-		},
-		music: {},
-		ids: {},
-		stats: {},
-		length: {},
-		date: {},
-		content: *,
-		sort_paging: {},
-	}
+    /// This is some test desription
+    AnimeExample {
+        // this gets everything from the query.
+        // However, can have extra documentation
+        search_list: *,
+        type_status: {},
+        genres: {},
+        credits: {},
+        // in some cases, a category is allowed.
+        va: {
+            // these are like normal.
+            voice_actors: Vec<u32>,
+            voice_language: Vec<VoiceLanguage>,
+        },
+        music: {},
+        ids: {},
+        stats: {},
+        length: {},
+        date: {},
+        content: *,
+        sort_paging: {},
+    }
 );
 
 query_v2!(
-	/// Some more description
-	AnimeStackExample {
-		// this only pulls the `query` from the category. The rest is ignored.
-		SearchList: (query),
-		Stack: {},
-		Stats: {},
-		Dates: {},
-		Variety: {},
-		Content: *,
-		SortPaging: {},
-	}
-)
+    /// Some more description
+    AnimeStackExample {
+        // this only pulls the `query` from the category. The rest is ignored.
+        SearchList: (query),
+        Stack: {},
+        Stats: {},
+        Dates: {},
+        Variety: {},
+        Content: *,
+        SortPaging: {},
+    }
+);
 
 query_v2!(
-	AnimeFullExample {
-		// this pulls the category
-		content: *,
+    AnimeFullExample {
+        // this pulls the category
+        content: *,
 
-		// and the other fields are like normal
-		ids: Vec<u32>,
-		mode: Option<Mode>,
-	}
-)
+        // and the other fields are like normal
+        ids: Vec<u32>,
+        mode: Option<Mode>,
+    }
+);
