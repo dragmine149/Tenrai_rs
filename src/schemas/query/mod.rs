@@ -29,3 +29,19 @@ pub mod sub;
 
 pub use main::*;
 pub use sub::*;
+
+use crate::query_v2;
+
+query_v2!(Content {
+    sfw: bool,
+    sfw_strict: bool,
+});
+
+query_v2!(Anime {
+    content: ContentQueryV2,
+});
+
+fn a() {
+    let sfw = ContentQueryV2::default().sfw();
+    let sfw2 = AnimeQueryV2::default().sfw();
+}

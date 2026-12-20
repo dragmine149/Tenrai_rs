@@ -509,3 +509,44 @@ macro_rules! person_connection {
         }
     };
 }
+
+#[macro_export]
+macro_rules! query_v2 {
+    (
+    	$(#[$query_meta: meta])*
+     	$query_name: ident {
+      		$(
+        		$(#[$field_meta: meta])*
+          		$field: ident: $field_type: ty,
+        	)*
+      	}
+    ) => {
+    	pastey::paste! {
+     		$(#[$query_meta])*
+       		#[derive(Debug, Default, Clone)]
+     		pub struct [<$query_name:upper_camel QueryV2>] {
+       			$(
+          			$(#[$field_meta])*
+          			pub(crate) $field: Option<$field_type>,
+          		)*
+       		}
+
+         	#[sealed::sealed]
+         	pub trait [<$query_name:upper_camel QueryV2Helper>] {
+          		$(
+            		$(#[$field_meta])*
+            		fn $field(&self) -> Option<&$field_type>;
+            	)*
+          	}
+
+           	#[sealed::sealed]
+           	impl [<$query_name:upper_camel QueryV2Helper>] for [<$query_name:upper_camel QueryV2>] {
+            	$(
+             		fn $field(&self) -> Option<&$field_type> {
+               			self.$field.as_ref()
+               		}
+             	)*
+            }
+     	}
+    };
+}
