@@ -1,5 +1,6 @@
 use syn::{Attribute, Expr, Lit, Meta, parse_quote};
 
+/// Utility function to take an attribute and edit the documentation as per the function.
 pub(crate) fn edit_doc<F>(attr: &mut Attribute, modify: F)
 where
     F: Fn(String) -> String,

@@ -2,82 +2,76 @@ use crate::utils::edit_doc;
 use proc_macro::TokenStream;
 use quote::{ToTokens, quote};
 use syn::{
-    Attribute, Error, Expr, FnArg, Ident, Item, ItemFn, LitStr, Pat, Token, Type,
-    parse_macro_input, punctuated::Punctuated,
+    Attribute, Error, Expr, FnArg, Ident, Item, ItemFn, LitStr, Token, Type, parse_macro_input,
+    punctuated::Punctuated,
 };
-
-fn replace_doc(attr: &mut Attribute, name: &str) {
-    edit_doc(attr, |doc| doc.replace("{{STRUCT}}", name))
-}
-
 fn replace_attrs(attrs: &mut [Attribute], name: &str) {
     for attr in attrs {
-        replace_doc(attr, name);
+        edit_doc(attr, |doc| doc.replace("{{STRUCT}}", name))
     }
 }
 
 pub(crate) fn struct_docs(args: TokenStream, input: TokenStream) -> TokenStream {
-    let name = if args.is_empty() {
-        None
-    } else {
-        let ident = parse_macro_input!(args as Ident);
-        Some(ident.to_string())
-    };
-
     let mut item = parse_macro_input!(input as Item);
 
-    let default_name = match &item {
-        Item::Struct(item_struct) => item_struct.ident.to_string(),
-        Item::Impl(item_impl) => item_impl.self_ty.to_token_stream().to_string(),
-        Item::Trait(item_trait) => item_trait.ident.to_string(),
-        _ => {
-            return syn::Error::new_spanned(
-                item,
-                "`struct_doc` supports structs/impl/trait blocks",
-            )
-            .to_compile_error()
-            .into();
+    // get the name provided by the argument or just default to struct name.
+    let name = match args.is_empty() {
+        true => match &item {
+            Item::Struct(item_struct) => item_struct.ident.to_string(),
+            Item::Impl(item_impl) => item_impl.self_ty.to_token_stream().to_string(),
+            Item::Trait(item_trait) => item_trait.ident.to_string(),
+            _ => {
+                return syn::Error::new_spanned(
+                    item,
+                    "`struct_doc` supports structs/impl/trait blocks",
+                )
+                .to_compile_error()
+                .into();
+            }
+        },
+        false => {
+            let ident = parse_macro_input!(args as Ident);
+            ident.to_string()
         }
     };
 
-    let name = name.as_deref().unwrap_or(&default_name);
-
+    // Update the attributes on the related methods and sub methods and sub whatever.
     match &mut item {
         Item::Struct(item_struct) => {
-            replace_attrs(&mut item_struct.attrs, name);
+            replace_attrs(&mut item_struct.attrs, &name);
             for field in &mut item_struct.fields {
-                replace_attrs(&mut field.attrs, name);
+                replace_attrs(&mut field.attrs, &name);
             }
         }
         Item::Impl(item_impl) => {
-            replace_attrs(&mut item_impl.attrs, name);
+            replace_attrs(&mut item_impl.attrs, &name);
             for impl_item in &mut item_impl.items {
                 match impl_item {
                     syn::ImplItem::Fn(item_fn) => {
-                        replace_attrs(&mut item_fn.attrs, name);
+                        replace_attrs(&mut item_fn.attrs, &name);
                     }
                     syn::ImplItem::Const(item_const) => {
-                        replace_attrs(&mut item_const.attrs, name);
+                        replace_attrs(&mut item_const.attrs, &name);
                     }
                     syn::ImplItem::Type(item_type) => {
-                        replace_attrs(&mut item_type.attrs, name);
+                        replace_attrs(&mut item_type.attrs, &name);
                     }
                     _ => {}
                 }
             }
         }
         Item::Trait(item_trait) => {
-            replace_attrs(&mut item_trait.attrs, name);
+            replace_attrs(&mut item_trait.attrs, &name);
             for method in &mut item_trait.items {
                 match method {
                     syn::TraitItem::Const(trait_item_const) => {
-                        replace_attrs(&mut trait_item_const.attrs, name);
+                        replace_attrs(&mut trait_item_const.attrs, &name);
                     }
                     syn::TraitItem::Fn(trait_item_fn) => {
-                        replace_attrs(&mut trait_item_fn.attrs, name);
+                        replace_attrs(&mut trait_item_fn.attrs, &name);
                     }
                     syn::TraitItem::Type(trait_item_type) => {
-                        replace_attrs(&mut trait_item_type.attrs, name);
+                        replace_attrs(&mut trait_item_type.attrs, &name);
                     }
                     _ => {}
                 }
@@ -90,6 +84,7 @@ pub(crate) fn struct_docs(args: TokenStream, input: TokenStream) -> TokenStream 
 }
 
 fn make_example(data: &ItemFn, data_arg: Expr, value_arg: Expr) -> String {
+    // parse as much information from the function as possible.
     let name = &data.sig.ident;
     let args = &data.sig.inputs;
     let syn::ReturnType::Type(_, ty) = &data.sig.output else {
@@ -106,6 +101,8 @@ fn make_example(data: &ItemFn, data_arg: Expr, value_arg: Expr) -> String {
                 }
                 ty => {
                     if let Type::Path(type_path) = ty {
+                        // queries need to be added separately so they can be fetched later.
+                        // without this, the doc tests get really annoyed.
                         let path = &type_path.path;
                         queries.push(quote::quote! { #path });
                     }
@@ -115,10 +112,10 @@ fn make_example(data: &ItemFn, data_arg: Expr, value_arg: Expr) -> String {
             _ => {}
         }
     }
+
+    // parse the fetched data into our custom example
     let query_data = match queries.is_empty() {
-        true => quote::quote! {
-            use tenrai::TenraiAPI;
-        },
+        true => quote::quote! { use tenrai::TenraiAPI; },
         false => quote::quote! {
         use tenrai::{
             TenraiAPI,
@@ -130,14 +127,14 @@ fn make_example(data: &ItemFn, data_arg: Expr, value_arg: Expr) -> String {
     };
 
     let result = ty.to_token_stream().to_string().to_lowercase();
-    let page_data = match result.contains("paginator") {
-        true => quote::quote! { first().unwrap(). },
-        false => quote::quote! {},
-    };
-    let vec_data = match result.contains("vec") {
-        true => quote::quote! { first().unwrap(). },
-        false => quote::quote! {},
-    };
+    let page_data = result
+        .contains("paginator")
+        .then(|| quote::quote! { first().unwrap() })
+        .unwrap_or_default();
+    let vec_data = result
+        .contains("vec")
+        .then(|| quote::quote! { first().unwrap() })
+        .unwrap_or_default();
     let assert_data = match value_arg.to_token_stream().to_string() == "overwrite" {
         true => quote::quote! { assert!(data.data.#page_data #vec_data #data_arg);},
         false => {
@@ -157,20 +154,18 @@ fn make_example(data: &ItemFn, data_arg: Expr, value_arg: Expr) -> String {
         #assert_data
     }
     });
+
+    // Extra formatting so we get errors.
+    // In theory, errors shouldn't happen, but it's nice debug.
     let formatted = match function {
         Ok(v) => prettyplease::unparse(&v),
         Err(e) => e.to_string(),
     };
-    format!(
-        "
-# Example
-```
-{formatted}
-```"
-    )
+    format!("\n# Example\n```\n{formatted}\n```")
 }
 
 pub(crate) fn example_docs(args: TokenStream, input: TokenStream) -> TokenStream {
+    // get the argument information, aka the data to finish the assert
     let args = parse_macro_input!(
         args with Punctuated::<LitStr, Token![,]>::parse_terminated
     );
@@ -189,6 +184,8 @@ pub(crate) fn example_docs(args: TokenStream, input: TokenStream) -> TokenStream
     };
 
     let mut data = parse_macro_input!(input as ItemFn);
+
+    // make the example as we can't mut borrow data for adding documentation.
     let example = make_example(&data, data_arg, value_arg);
 
     let Some(doc_elm) = data
