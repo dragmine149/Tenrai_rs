@@ -15,6 +15,7 @@ impl TenraiAPI {
     /// Get a random anime
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/random/GET/random/anime>
+    #[tenrai_macros::example_docs("mal_id > 0", "overwrite")]
     pub async fn random_anime(
         &self,
         query: RandomAnimeQuery,
@@ -27,6 +28,7 @@ impl TenraiAPI {
     /// Get a random manga
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/random/GET/random/manga>
+    #[tenrai_macros::example_docs("mal_id > 0", "overwrite")]
     pub async fn random_manga(
         &self,
         query: RandomMangaQuery,
@@ -39,6 +41,7 @@ impl TenraiAPI {
     /// Get a random character
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/random/GET/random/characters>
+    #[tenrai_macros::example_docs("mal_id > 0", "overwrite")]
     pub async fn random_character(
         &self,
         query: RandomPersonQuery,
@@ -51,6 +54,7 @@ impl TenraiAPI {
     /// Get a random person
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/random/GET/random/people>
+    #[tenrai_macros::example_docs("mal_id > 0", "overwrite")]
     pub async fn random_person(
         &self,
         query: RandomPersonQuery,

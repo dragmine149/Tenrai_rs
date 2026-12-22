@@ -33,9 +33,6 @@ pub fn struct_docs(args: TokenStream, input: TokenStream) -> TokenStream {
 ///
 /// If `value` == `overwrite`, then [`assert!`](assert) will be used instead.
 ///
-/// # Documentation
-/// For this macro to work, documentation must already be on the function itself. Anything generated will be after the last documentation comment or `#[doc]`
-///
 /// # Assumptions
 /// This macro makes a lot of assumptions, and shouldn't be used outside of the [tenrai](https://docs.rs/tenrai/) wrapper.
 #[proc_macro_attribute]

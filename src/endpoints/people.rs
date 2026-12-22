@@ -14,6 +14,7 @@ impl TenraiAPI {
     /// Search people, such as VAs, Staff and Authors
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/people/GET/people>
+    #[tenrai_macros::example_docs("mal_id", "1")]
     pub async fn people_search(
         &self,
         query: PeopleQuery,
@@ -26,6 +27,7 @@ impl TenraiAPI {
     /// Get details for a person
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/people/GET/people/{id}>
+    #[tenrai_macros::example_docs("mal_id", "1")]
     pub async fn people_details(&self, id: &u32) -> crate::Result<TenraiResponse<Person>> {
         Ok(self.request(format!("people/{id}")).await?.result()?)
     }
@@ -33,6 +35,7 @@ impl TenraiAPI {
     /// Get Full details for a person
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/people/GET/people/{id}/full>
+    #[tenrai_macros::example_docs("mal_id", "1")]
     pub async fn people_full_details(
         &self,
         id: &u32,
@@ -46,6 +49,7 @@ impl TenraiAPI {
     /// Get the anime a person worked on
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/people/GET/people/{id}/anime>
+    #[tenrai_macros::example_docs("anime.mal_id", "30016")]
     pub async fn people_anime_roles(
         &self,
         id: &u32,
@@ -59,6 +63,7 @@ impl TenraiAPI {
     /// Get the manga a person worked on
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/people/GET/people/{id}/manga>
+    #[tenrai_macros::example_docs("manga.mal_id", "2")]
     pub async fn people_manga_roles(
         &self,
         id: &u32,
@@ -72,6 +77,7 @@ impl TenraiAPI {
     /// Get a person voice acting roles.
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/people/GET/people/{id}/voices>
+    #[tenrai_macros::example_docs("anime.mal_id", "64059")]
     pub async fn people_voices(
         &self,
         id: &u32,
@@ -85,6 +91,10 @@ impl TenraiAPI {
     /// Get pictures of a person
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/people/GET/people/{id}/pictures>
+    #[tenrai_macros::example_docs(
+        "jpg.image_url.as_ref().unwrap()",
+        "\"https://cdn.myanimelist.net/images/voiceactors/3/17141.jpg\""
+    )]
     pub async fn people_pictures(&self, id: &u32) -> crate::Result<TenraiResponse<Vec<Images>>> {
         Ok(self
             .request(format!("people/{id}/pictures"))
@@ -94,6 +104,7 @@ impl TenraiAPI {
     /// Get featured articles about a person
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/people/GET/people/{id}/articles>
+    #[tenrai_macros::example_docs("mal_id", "2230")]
     pub async fn people_articles(
         &self,
         id: &u32,

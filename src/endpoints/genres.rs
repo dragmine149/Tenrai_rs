@@ -9,6 +9,7 @@ impl TenraiAPI {
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/genres/GET/genres/anime>
     #[doc(alias = "anime_genres")]
+    #[tenrai_macros::example_docs("mal_id", "1")]
     pub async fn genres_anime(
         &self,
         query: GenreQuery,
@@ -22,6 +23,7 @@ impl TenraiAPI {
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/genres/GET/genres/manga>
     #[doc(alias = "manga_genres")]
+    #[tenrai_macros::example_docs("mal_id", "1")]
     pub async fn genres_manga(
         &self,
         query: GenreQuery,

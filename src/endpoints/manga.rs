@@ -24,6 +24,7 @@ impl TenraiAPI {
     /// Search and filter manga
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/manga/GET/manga>
+    #[tenrai_macros::example_docs("mal_id", "1")]
     pub async fn manga_search(
         &self,
         query: MangaQuery,
@@ -36,12 +37,14 @@ impl TenraiAPI {
     /// Get details for a manga
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/manga/GET/manga/{id}>
+    #[tenrai_macros::example_docs("mal_id", "1")]
     pub async fn manga_details(&self, id: &u32) -> crate::Result<TenraiResponse<Manga>> {
         Ok(self.request(format!("manga/{id}")).await?.result()?)
     }
     /// Get full detailed data for a manga.
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/manga/GET/manga/{id}/full>
+    #[tenrai_macros::example_docs("mal_id", "1")]
     pub async fn manga_full_details(
         &self,
         id: &u32,
@@ -55,6 +58,7 @@ impl TenraiAPI {
     /// Get recommendations for a manga
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/manga/GET/manga/{id}/recommendations>
+    #[tenrai_macros::example_docs("entry.mal_id", "1")]
     pub async fn manga_recommendations(
         &self,
         id: &u32,
@@ -68,6 +72,7 @@ impl TenraiAPI {
     /// Get manga characters
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/manga/GET/manga/{id}/characters>
+    #[tenrai_macros::example_docs("character.mal_id", "720")]
     pub async fn manga_characters(
         &self,
         id: &u32,
@@ -80,6 +85,7 @@ impl TenraiAPI {
     /// Get news about a manga
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/manga/GET/manga/{id}/news>
+    #[tenrai_macros::example_docs("mal_id", "46767949")]
     pub async fn manga_news(
         &self,
         id: &u32,
@@ -93,6 +99,7 @@ impl TenraiAPI {
     /// Get featured articles about a manga
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/manga/GET/manga/{id}/articles>
+    #[tenrai_macros::example_docs("mal_id", "1969")]
     pub async fn manga_articles(
         &self,
         id: &u32,
@@ -106,6 +113,11 @@ impl TenraiAPI {
     /// Get pictures for a manga
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/manga/GET/manga/{id}/pictures>
+
+    #[tenrai_macros::example_docs(
+        "jpeg.image_url.as_ref().unwrap()",
+        "\"https://cdn.myanimelist.net/images/manga/3/258224.jpg\""
+    )]
     pub async fn manga_pictures(&self, id: &u32) -> crate::Result<TenraiResponse<Vec<Images>>> {
         Ok(self
             .request(format!("manga/{id}/pictures"))
@@ -115,6 +127,7 @@ impl TenraiAPI {
     /// Get statistics for a manga
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/manga/GET/manga/{id}/statistics>
+    #[tenrai_macros::example_docs("total > 298_197", "overwrite")]
     pub async fn manga_statistics(
         &self,
         id: &u32,
@@ -127,6 +140,7 @@ impl TenraiAPI {
     /// Get historical statistics for a manga
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/manga/GET/manga/{id}/statistics/history>
+    #[tenrai_macros::example_docs("score", "Some(9.16)")]
     pub async fn manga_statistics_historyical(
         &self,
         id: &u32,
@@ -140,6 +154,7 @@ impl TenraiAPI {
     /// Get more information about a manga
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/manga/GET/manga/{id}/moreinfo>
+    #[tenrai_macros::example_docs("more_info.is_some()", "overwrite")]
     pub async fn manga_more_info(&self, id: &u32) -> crate::Result<TenraiResponse<MoreInfo>> {
         Ok(self
             .request(format!("manga/{id}/moreinfo"))
@@ -149,6 +164,7 @@ impl TenraiAPI {
     /// Get relations for a manga
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/manga/GET/manga/{id}/relations>
+    #[tenrai_macros::example_docs("entry.mal_id", "19")]
     pub async fn manga_relations(
         &self,
         id: &u32,
@@ -162,6 +178,7 @@ impl TenraiAPI {
     /// Get links to other sites about a manga
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/manga/GET/manga/{id}/external>
+    #[tenrai_macros::example_docs("name", "\"Wikipedia\"")]
     pub async fn manga_external(&self, id: &u32) -> crate::Result<TenraiResponse<Vec<External>>> {
         Ok(self
             .request(format!("manga/{id}/external"))
@@ -171,6 +188,7 @@ impl TenraiAPI {
     /// Get user reviews of a manga.
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/manga/GET/manga/{id}/reviews>
+    #[tenrai_macros::example_docs("mal_id", "11794")]
     pub async fn manga_reviews(
         &self,
         id: &u32,
@@ -186,6 +204,7 @@ impl TenraiAPI {
     /// NOTE: You can use the official MAL API to fetch the threads themselves by using the thread id.
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/manga/GET/manga/{id}/forum>
+    #[tenrai_macros::example_docs("mal_id", "395601")]
     pub async fn manga_forum(
         &self,
         id: &u32,
@@ -199,6 +218,7 @@ impl TenraiAPI {
     /// Get all public interest stacks for an manga
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/manga/GET/manga/{id}/stacks>
+    #[tenrai_macros::example_docs("mal_id", "94651")]
     pub async fn manga_stacks(
         &self,
         id: &u32,
@@ -212,6 +232,7 @@ impl TenraiAPI {
     /// Get manga waiting for MAL approval
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/manga/GET/manga/unapproved>
+    #[tenrai_macros::example_docs("mal_id", "98559")]
     pub async fn manga_unapproved(
         &self,
         query: BasicQuery,
@@ -224,6 +245,7 @@ impl TenraiAPI {
     /// Get manga MAL denied
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/manga/GET/manga/denied>
+    #[tenrai_macros::example_docs("mal_id", "45383")]
     pub async fn manga_denied(
         &self,
         query: BasicQuery,
@@ -236,6 +258,7 @@ impl TenraiAPI {
     /// Get manga that have been adapted into anime
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/manga/GET/manga/adapted>
+    #[tenrai_macros::example_docs("mal_id", "2")]
     pub async fn manga_adapted(
         &self,
         query: AdaptedQuery,
@@ -248,6 +271,7 @@ impl TenraiAPI {
     /// Get manga that has been removed from MAL
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/manga/GET/manga/deleted>
+    #[tenrai_macros::example_docs("mal_id", "3185")]
     pub async fn manga_deleted(
         &self,
         query: BasicQuery,
@@ -266,6 +290,7 @@ impl TenraiAPI {
     /// Search manga magazines
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/magazines/GET/magazines>
+    #[tenrai_macros::example_docs("mal_id", "1")]
     pub async fn magazines(
         &self,
         query: MagazineQuery,

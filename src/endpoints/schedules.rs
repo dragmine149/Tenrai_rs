@@ -8,6 +8,7 @@ impl TenraiAPI {
     /// Get the weekly broadcast schedule of airing anime
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/schedules/GET/schedules>
+    #[tenrai_macros::example_docs("broadcast.day.is_some()", "overwrite")]
     pub async fn schedules(
         &self,
         query: ScheduleQuery,

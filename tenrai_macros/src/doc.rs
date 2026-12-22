@@ -3,7 +3,7 @@ use proc_macro::TokenStream;
 use quote::{ToTokens, quote};
 use syn::{
     Attribute, Error, Expr, FnArg, Ident, Item, ItemFn, LitStr, Token, Type, parse_macro_input,
-    punctuated::Punctuated,
+    parse_quote, punctuated::Punctuated,
 };
 fn replace_attrs(attrs: &mut [Attribute], name: &str) {
     for attr in attrs {
@@ -83,7 +83,7 @@ pub(crate) fn struct_docs(args: TokenStream, input: TokenStream) -> TokenStream 
     quote!(#item).into()
 }
 
-fn make_example(data: &ItemFn, data_arg: Expr, value_arg: Expr) -> String {
+fn make_example(data: &ItemFn, data_arg: Expr, value_arg: Expr, server_key: bool) -> String {
     // parse as much information from the function as possible.
     let name = &data.sig.ident;
     let args = &data.sig.inputs;
@@ -136,17 +136,21 @@ fn make_example(data: &ItemFn, data_arg: Expr, value_arg: Expr) -> String {
         .then(|| quote::quote! { first().unwrap() })
         .unwrap_or_default();
     let assert_data = match value_arg.to_token_stream().to_string() == "overwrite" {
-        true => quote::quote! { assert!(data.data.#page_data #vec_data #data_arg);},
+        true => quote::quote! { assert!(data.data.#page_data.#vec_data #data_arg);},
         false => {
-            quote::quote! { assert_eq!(data.data.#page_data #vec_data #data_arg, #value_arg); }
+            quote::quote! { assert_eq!(data.data.#page_data.#vec_data #data_arg, #value_arg); }
         }
+    };
+    let example_key = match server_key {
+        true => quote::quote! { Some("YOUR_SECRET_TOKEN") },
+        false => quote::quote! { None },
     };
 
     let function = syn::parse2(quote::quote! {
     #query_data
 
     pub async fn fetch() {
-        let client = TenraiAPI::new(None);
+        let client = TenraiAPI::new(#example_key);
         let data = client
             .#name(#(#arg_data),*)
             .await
@@ -161,7 +165,10 @@ fn make_example(data: &ItemFn, data_arg: Expr, value_arg: Expr) -> String {
         Ok(v) => prettyplease::unparse(&v),
         Err(e) => e.to_string(),
     };
-    format!("\n# Example\n```\n{formatted}\n```")
+    format!(
+        "\n# Example\n```{}\n{formatted}\n```",
+        server_key.then(|| "no_run").unwrap_or_default()
+    )
 }
 
 pub(crate) fn example_docs(args: TokenStream, input: TokenStream) -> TokenStream {
@@ -169,10 +176,13 @@ pub(crate) fn example_docs(args: TokenStream, input: TokenStream) -> TokenStream
     let args = parse_macro_input!(
         args with Punctuated::<LitStr, Token![,]>::parse_terminated
     );
-    if args.len() != 2 {
-        return Error::new_spanned(args, "`example_docs` requires two args. `Data` and `value`")
-            .into_compile_error()
-            .into();
+    if args.len() < 2 {
+        return Error::new_spanned(
+            args,
+            "`example_docs` requires at least two args. `Data` and `value`",
+        )
+        .into_compile_error()
+        .into();
     }
     let data_arg: Expr = match syn::parse_str(&args[0].value()) {
         Ok(v) => v,
@@ -182,23 +192,23 @@ pub(crate) fn example_docs(args: TokenStream, input: TokenStream) -> TokenStream
         Ok(v) => v,
         Err(e) => return Error::new_spanned(&args[1], e).into_compile_error().into(),
     };
+    let key = if let Some(sk) = args.get(2) {
+        match syn::parse_str::<Expr>(&sk.value()) {
+            Ok(v) => Some(v),
+            Err(e) => return Error::new_spanned(&args[1], e).into_compile_error().into(),
+        }
+    } else {
+        None
+    };
+    let server_key = key.is_some_and(|v| v.to_token_stream().to_string().contains("sk"));
 
     let mut data = parse_macro_input!(input as ItemFn);
 
     // make the example as we can't mut borrow data for adding documentation.
-    let example = make_example(&data, data_arg, value_arg);
+    let example = make_example(&data, data_arg, value_arg, server_key);
 
-    let Some(doc_elm) = data
-        .attrs
-        .iter_mut()
-        .filter(|v| v.path().is_ident("doc"))
-        .last()
-    else {
-        return Error::new_spanned(data, "Function must already have documentation!")
-            .into_compile_error()
-            .into();
-    };
-
-    edit_doc(doc_elm, |doc| format!("{doc}{example}"));
+    data.attrs.push(parse_quote!(
+        #[doc = #example]
+    ));
     quote!(#data).into()
 }
