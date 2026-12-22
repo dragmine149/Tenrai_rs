@@ -23,6 +23,7 @@ impl TenraiAPI {
     /// Search for an anime with filters.
     ///
     /// API Documentation: <https://api.tenrai.org/documentation#tag/anime/GET/anime>
+    #[tenrai_macros::example_docs("mal_id", "1")]
     pub async fn anime_search(
         &self,
         query: AnimeQuery,
@@ -35,12 +36,14 @@ impl TenraiAPI {
     /// Get details for an anime
     ///
     /// API Documentation: <https://api.tenrai.org/documentation#tag/anime/GET/anime/{id}>
+    #[tenrai_macros::example_docs("mal_id", "1")]
     pub async fn anime_details(&self, id: &u32) -> crate::Result<TenraiResponse<Anime>> {
         Ok(self.request(format!("anime/{id}")).await?.result()?)
     }
     /// Get full detailed data for an anime
     ///
     /// API Documentation: <https://api.tenrai.org/documentation#tag/anime/GET/anime/{id}/full>
+    #[tenrai_macros::example_docs("mal_id", "1")]
     pub async fn anime_full_details(
         &self,
         id: &u32,
@@ -54,6 +57,7 @@ impl TenraiAPI {
     /// Get recommendations for an anime
     ///
     /// API Documentation: <https://api.tenrai.org/documentation#tag/anime/GET/anime/{id}/recommendations>
+    #[tenrai_macros::example_docs("entry.mal_id", "205")]
     pub async fn anime_recommendations(
         &self,
         id: &u32,
@@ -67,6 +71,7 @@ impl TenraiAPI {
     /// Get character list and voice actors for an anime
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/anime/GET/anime/{id}/characters>
+    #[tenrai_macros::example_docs("mal_id", "3")]
     pub async fn anime_characters(
         &self,
         id: &u32,
@@ -79,12 +84,14 @@ impl TenraiAPI {
     /// Get staff for an anime
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/anime/GET/anime/{id}/staff>
+    #[tenrai_macros::example_docs("mal_id", "77978")]
     pub async fn anime_staff(&self, id: &u32) -> crate::Result<TenraiResponse<Vec<AnimeStaff>>> {
         Ok(self.request(format!("anime/{id}/staff")).await?.result()?)
     }
     /// Get episodes for an anime
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/anime/GET/anime/{id}/episodes>
+    #[tenrai_macros::example_docs("mal_id", "1")]
     pub async fn anime_episodes(
         &self,
         id: &u32,
@@ -98,6 +105,7 @@ impl TenraiAPI {
     /// Get a list of news articles related to the anime
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/anime/GET/anime/{id}/news>
+    #[tenrai_macros::example_docs("mal_id", "69976885")]
     pub async fn anime_news(
         &self,
         id: &u32,
@@ -111,6 +119,7 @@ impl TenraiAPI {
     /// Get featured articles related to the anime.
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/anime/GET/anime/{id}/articles>
+    #[tenrai_macros::example_docs("mal_id", "2271")]
     pub async fn anime_articles(
         &self,
         id: &u32,
@@ -126,6 +135,7 @@ impl TenraiAPI {
     /// NOTE: You can use the official MAL API to fetch the threads themselves by using the thread id.
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/anime/GET/anime/{id}/forum>
+    #[tenrai_macros::example_docs("mal_id", "29264")]
     pub async fn anime_forum(
         &self,
         id: &u32,
@@ -139,6 +149,7 @@ impl TenraiAPI {
     /// Get details for a specific anime episode
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/anime/GET/anime/{id}/episodes/{episode_id}>
+    #[tenrai_macros::example_docs("mal_id", "1")]
     pub async fn anime_episode(
         &self,
         id: &u32,
@@ -152,12 +163,14 @@ impl TenraiAPI {
     /// Get videos for an anime
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/anime/GET/anime/{id}/videos>
+    #[tenrai_macros::example_docs("episodes.first().unwrap().mal_id", "26")]
     pub async fn anime_videos(&self, id: &u32) -> crate::Result<TenraiResponse<AnimeVideo>> {
         Ok(self.request(format!("anime/{id}/videos")).await?.result()?)
     }
     /// Get episode videos for an anime
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/anime/GET/anime/{id}/videos/episodes>
+    #[tenrai_macros::example_docs("mal_id", "26")]
     pub async fn anime_video_episodes(
         &self,
         id: &u32,
@@ -171,6 +184,10 @@ impl TenraiAPI {
     /// Get pictures for an anime
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/anime/GET/anime/{id}/pictures>
+    #[tenrai_macros::example_docs(
+        "jpg.image_url",
+        "\"https://cdn.myanimelist.net/images/anime/7/3791.jpg\""
+    )]
     pub async fn anime_pictures(&self, id: &u32) -> crate::Result<TenraiResponse<Vec<Images>>> {
         Ok(self
             .request(format!("anime/{id}/pictures"))
@@ -180,6 +197,7 @@ impl TenraiAPI {
     /// Get statistics for an anime
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/anime/GET/anime/{id}/statistics>
+    #[tenrai_macros::example_docs("total > 2_101_505", "overwrite")]
     pub async fn anime_statistics(
         &self,
         id: &u32,
@@ -192,6 +210,7 @@ impl TenraiAPI {
     /// Get historical statistics for an anime
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/anime/GET/anime/{id}/statistics/history>
+    #[tenrai_macros::example_docs("score", "8.75")]
     pub async fn anime_statistics_historical(
         &self,
         id: &u32,
@@ -205,6 +224,7 @@ impl TenraiAPI {
     /// Get more information for an anime
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/anime/GET/anime/{id}/moreinfo>
+    #[tenrai_macros::example_docs("moreinfo.len() > 0", "overwrite")]
     pub async fn anime_more_info(&self, id: &u32) -> crate::Result<TenraiResponse<MoreInfo>> {
         Ok(self
             .request(format!("anime/{id}/moreinfo"))
@@ -214,6 +234,7 @@ impl TenraiAPI {
     /// Get relations for an anime
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/anime/GET/anime/{id}/relations>
+    #[tenrai_macros::example_docs("entry.first().unwrap().mal_id", "174")]
     pub async fn anime_relations(
         &self,
         id: &u32,
@@ -227,12 +248,14 @@ impl TenraiAPI {
     /// Get opening and ending themes for an anime
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/anime/GET/anime/{id}/themes>
+    #[tenrai_macros::example_docs("openings.len()", "1")]
     pub async fn anime_themes(&self, id: &u32) -> crate::Result<TenraiResponse<ThemeSongs>> {
         Ok(self.request(format!("anime/{id}/themes")).await?.result()?)
     }
     /// Get external links for an anime
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/anime/GET/anime/{id}/external>
+    #[tenrai_macros::example_docs("name", "\"Official Site\"")]
     pub async fn anime_external(&self, id: &u32) -> crate::Result<TenraiResponse<Vec<External>>> {
         Ok(self
             .request(format!("anime/{id}/external"))
@@ -242,6 +265,7 @@ impl TenraiAPI {
     /// Get streaming links for an anime
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/anime/GET/anime/{id}/streaming>
+    #[tenrai_macros::example_docs("name", "\"Netflix\"")]
     pub async fn anime_streaming(&self, id: &u32) -> crate::Result<TenraiResponse<Vec<External>>> {
         Ok(self
             .request(format!("anime/{id}/streaming"))
@@ -251,6 +275,7 @@ impl TenraiAPI {
     /// Get reviews for an anime
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/anime/GET/anime/{id}/reviews>
+    #[tenrai_macros::example_docs("mal_id", "7406")]
     pub async fn anime_reviews(
         &self,
         id: &u32,
@@ -264,6 +289,7 @@ impl TenraiAPI {
     /// Get all public interest stacks for an anime
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/anime/GET/anime/{id}/stacks>
+    #[tenrai_macros::example_docs("mal_id", "94821")]
     pub async fn anime_stacks(
         &self,
         id: &u32,
@@ -277,6 +303,7 @@ impl TenraiAPI {
     /// Get anime waiting for MAL approval
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/anime/GET/anime/unapproved>
+    #[tenrai_macros::example_docs("mal_id", "55173")]
     pub async fn anime_unapproved(
         &self,
         query: BasicQuery,
@@ -289,6 +316,7 @@ impl TenraiAPI {
     /// Get anime MAL denied
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/anime/GET/anime/denied>
+    #[tenrai_macros::example_docs("mal_id", "39461")]
     pub async fn anime_denied(
         &self,
         query: BasicQuery,
@@ -301,6 +329,7 @@ impl TenraiAPI {
     /// Browse deleted anime entries
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/anime/GET/anime/deleted>
+    #[tenrai_macros::example_docs("mal_id", "2632")]
     pub async fn anime_deleted(
         &self,
         query: BasicQuery,
