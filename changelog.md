@@ -10,6 +10,7 @@ This is also a big update, kinda on the scale of [v1.0.0](<changelog#1.0.0 (v1.0
 - **Updated** a bunch of documentation.
 	- **Added** testing for documentation.
 	- **Added** a bunch of aliases for many methods.
+	- **Added** an example per endpoint
 - **Updated** dependencies.
 	- Nothing actually needed updating, however i have reduced the pinning back to `X.Y` instead of `X.Y.Z` for all of them.
 	- Also added comments so those reading it know which dependencies are for what.

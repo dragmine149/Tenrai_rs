@@ -71,7 +71,7 @@ impl TenraiAPI {
     /// Get character list and voice actors for an anime
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/anime/GET/anime/{id}/characters>
-    #[tenrai_macros::example_docs("mal_id", "3")]
+    #[tenrai_macros::example_docs("character.mal_id", "3")]
     pub async fn anime_characters(
         &self,
         id: &u32,
@@ -84,7 +84,7 @@ impl TenraiAPI {
     /// Get staff for an anime
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/anime/GET/anime/{id}/staff>
-    #[tenrai_macros::example_docs("mal_id", "77978")]
+    #[tenrai_macros::example_docs("person.mal_id", "77978")]
     pub async fn anime_staff(&self, id: &u32) -> crate::Result<TenraiResponse<Vec<AnimeStaff>>> {
         Ok(self.request(format!("anime/{id}/staff")).await?.result()?)
     }
@@ -185,7 +185,7 @@ impl TenraiAPI {
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/anime/GET/anime/{id}/pictures>
     #[tenrai_macros::example_docs(
-        "jpg.image_url",
+        "jpg.image_url.as_ref().unwrap()",
         "\"https://cdn.myanimelist.net/images/anime/7/3791.jpg\""
     )]
     pub async fn anime_pictures(&self, id: &u32) -> crate::Result<TenraiResponse<Vec<Images>>> {
@@ -210,7 +210,7 @@ impl TenraiAPI {
     /// Get historical statistics for an anime
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/anime/GET/anime/{id}/statistics/history>
-    #[tenrai_macros::example_docs("score", "8.75")]
+    #[tenrai_macros::example_docs("score", "Some(8.75)")]
     pub async fn anime_statistics_historical(
         &self,
         id: &u32,
@@ -224,7 +224,7 @@ impl TenraiAPI {
     /// Get more information for an anime
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/anime/GET/anime/{id}/moreinfo>
-    #[tenrai_macros::example_docs("moreinfo.len() > 0", "overwrite")]
+    #[tenrai_macros::example_docs("more_info.is_some()", "overwrite")]
     pub async fn anime_more_info(&self, id: &u32) -> crate::Result<TenraiResponse<MoreInfo>> {
         Ok(self
             .request(format!("anime/{id}/moreinfo"))

@@ -122,7 +122,9 @@ fn make_example(data: &ItemFn, data_arg: Expr, value_arg: Expr) -> String {
         false => quote::quote! {
         use tenrai::{
             TenraiAPI,
-            #(#queries),*
+            schemas::query::{
+                #(#queries),*
+            }
         };
         },
     };
@@ -147,7 +149,7 @@ fn make_example(data: &ItemFn, data_arg: Expr, value_arg: Expr) -> String {
     #query_data
 
     pub async fn fetch() {
-        let client = TenraiAPI::new();
+        let client = TenraiAPI::new(None);
         let data = client
             .#name(#(#arg_data),*)
             .await
