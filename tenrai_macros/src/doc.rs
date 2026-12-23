@@ -129,16 +129,16 @@ fn make_example(data: &ItemFn, data_arg: Expr, value_arg: Expr, server_key: bool
     let result = ty.to_token_stream().to_string().to_lowercase();
     let page_data = result
         .contains("paginator")
-        .then(|| quote::quote! { first().unwrap() })
+        .then(|| quote::quote! { first().unwrap(). })
         .unwrap_or_default();
     let vec_data = result
         .contains("vec")
-        .then(|| quote::quote! { first().unwrap() })
+        .then(|| quote::quote! { first().unwrap(). })
         .unwrap_or_default();
     let assert_data = match value_arg.to_token_stream().to_string() == "overwrite" {
-        true => quote::quote! { assert!(data.data.#page_data.#vec_data #data_arg);},
+        true => quote::quote! { assert!(data.data.#page_data #vec_data #data_arg);},
         false => {
-            quote::quote! { assert_eq!(data.data.#page_data.#vec_data #data_arg, #value_arg); }
+            quote::quote! { assert_eq!(data.data.#page_data #vec_data #data_arg, #value_arg); }
         }
     };
     let example_key = match server_key {

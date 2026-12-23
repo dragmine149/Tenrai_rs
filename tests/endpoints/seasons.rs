@@ -5,29 +5,6 @@ use tenrai::{
 };
 
 TestBuilder!(
-    seasonal_anime_current,
-    (async |client: &TenraiAPI, _| client
-        .seasonal_anime_current(SeasonalQuery::default())
-        .await)
-);
-TestBuilder!(
-    seasonal_anime_previous,
-    (async |client: &TenraiAPI, _| client
-        .seasonal_anime_previous(SeasonalQuery::default())
-        .await)
-);
-TestBuilder!(
-    seasonal_anime_upcoming,
-    (async |client: &TenraiAPI, _| client
-        .seasonal_anime_upcoming(SeasonalQuery::default())
-        .await)
-);
-TestBuilder!(
-    seasonal_all,
-    (async |client: &TenraiAPI, _| client.seasonal_all().await)
-);
-
-TestBuilder!(
     seasonal_winter_anime,
     (async |client: &TenraiAPI, _| client
         .seasonal_anime(

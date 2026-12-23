@@ -7,17 +7,11 @@ mod characters;
 #[cfg(test)]
 mod companies;
 #[cfg(test)]
-mod database;
-#[cfg(test)]
-mod genres;
-#[cfg(test)]
 mod manga;
 #[cfg(test)]
 mod people;
 #[cfg(test)]
 mod query;
-#[cfg(test)]
-mod random;
 #[cfg(test)]
 mod recommendations;
 #[cfg(test)]

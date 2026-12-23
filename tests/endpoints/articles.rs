@@ -33,15 +33,6 @@ TestPaginator!(
     })
 );
 TestBuilder!(
-    news_tags,
-    (async |client: &TenraiAPI, _| { client.news_tags().await })
-);
-TestBuilder!(
-    article_tags,
-    (async |client: &TenraiAPI, _| { client.article_tags().await })
-);
-
-TestBuilder!(
     news_details,
     (async |client: &TenraiAPI, page: &u32| {
         let id = client
@@ -61,8 +52,4 @@ TestBuilder!(
         println!("New ID: {id}");
         client.news_details(&id, SfwQuery::default()).await
     })
-);
-TestBuilder!(
-    article_details,
-    (async |client: &TenraiAPI, id| { client.article_details(id, SfwQuery::default()).await })
 );

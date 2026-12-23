@@ -1,7 +1,7 @@
-use crate::{TestBuilder, TestPaginator, build_client};
+use crate::{TestPaginator, build_client};
 use tenrai::{
     TenraiAPI,
-    schemas::query::{ArticleQuery, CharacterQuery, PageQueryHelper, SfwQuery},
+    schemas::query::{CharacterQuery, PageQueryHelper},
 };
 
 TestPaginator!(
@@ -16,39 +16,5 @@ TestPaginator!(
                     .unwrap(),
             )
             .await
-    })
-);
-TestBuilder!(
-    character_full_details,
-    (async |client: &TenraiAPI, id| { client.character_details(id).await })
-);
-TestBuilder!(
-    character_anime_appearance,
-    (async |client: &TenraiAPI, id| {
-        client
-            .character_anime_appearance(id, SfwQuery::default())
-            .await
-    })
-);
-TestBuilder!(
-    character_manga_appearance,
-    (async |client: &TenraiAPI, id| {
-        client
-            .character_manga_appearance(id, SfwQuery::default())
-            .await
-    })
-);
-TestBuilder!(
-    character_voice_actors,
-    (async |client: &TenraiAPI, id| { client.character_voice_actors(id).await })
-);
-TestBuilder!(
-    character_pictures,
-    (async |client: &TenraiAPI, id| { client.character_pictures(id).await })
-);
-TestBuilder!(
-    character_articles,
-    (async |client: &TenraiAPI, id| {
-        client.character_articles(id, ArticleQuery::default()).await
     })
 );

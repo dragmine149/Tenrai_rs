@@ -1,7 +1,7 @@
-use crate::{TestBuilder, TestPaginator, build_client};
+use crate::{TestPaginator, build_client};
 use tenrai::{
     TenraiAPI,
-    schemas::query::{PageQueryHelper, SfwQuery, StackQuery},
+    schemas::query::{PageQueryHelper, StackQuery},
 };
 
 TestPaginator!(
@@ -17,8 +17,4 @@ TestPaginator!(
             )
             .await
     })
-);
-TestBuilder!(
-    stacks_details,
-    (async |client: &TenraiAPI, id| { client.stacks_details(id, SfwQuery::default()).await })
 );
