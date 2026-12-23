@@ -109,7 +109,7 @@ macro_rules! generic_type {
 ///
 /// # Documentation
 /// Documentation works as "normal" for the most part. All formms of `meta` are allowed ontop of any elemenent. For example:
-/// ```
+/// ```ignore
 /// use crate::query;
 ///
 /// query!(

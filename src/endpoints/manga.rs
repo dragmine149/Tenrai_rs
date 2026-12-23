@@ -164,7 +164,7 @@ impl TenraiAPI {
     /// Get relations for a manga
     ///
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/manga/GET/manga/{id}/relations>
-    #[tenrai_macros::example_docs("entry.mal_id", "19")]
+    #[tenrai_macros::example_docs("relation", "tenrai::schemas::common::Relation::Adaptation")]
     pub async fn manga_relations(
         &self,
         id: &u32,

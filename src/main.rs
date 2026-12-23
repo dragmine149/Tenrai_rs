@@ -1,6 +1,13 @@
-use tenrai::schemas::query::{MagazineQuery, PageQueryHelper, QueryQueryHelper};
+use tenrai::{
+    TenraiAPI,
+    schemas::{
+        common::IDList,
+        query::{MagazineQuery, MangaIdsQuery, PageQueryHelper, QueryQueryHelper},
+    },
+};
 
-pub fn main() {
+#[tokio::main]
+pub async fn main() {
     let query = MagazineQuery::builder()
         .query("e")
         .page(20_u32)
@@ -10,4 +17,10 @@ pub fn main() {
     // query.page()
     // query.page().unwrap().limit();
     // query
+    //
+    let api = TenraiAPI::new(None);
+    matches!(
+        api.manga_ids(MangaIdsQuery::default()).await.unwrap().data,
+        IDList::IDs(_)
+    );
 }

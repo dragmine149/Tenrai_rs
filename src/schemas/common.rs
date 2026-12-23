@@ -194,9 +194,12 @@ pub enum AgeRating {
 /// NOTE: In some cases, a season can be the next season even if it started before the current season ends.
 ///
 /// *that being said, you've probably watched enough anime to gather all of this*
-#[derive(Debug, Clone, Display, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(
+    Debug, Clone, Display, Default, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord,
+)]
 #[serde(rename_all = "lowercase")]
 pub enum Season {
+    #[default]
     Winter,
     Spring,
     Summer,

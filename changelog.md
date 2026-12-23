@@ -45,6 +45,7 @@ This is also a big update, kinda on the scale of [v1.0.0](<changelog#1.0.0 (v1.0
 - **Changed** `RegionalRestrictions` from a struct into an enum.
 - **Added** ability for `exclude_ids` urls to skip the cache.
 - **Added** Homepage URL to User-Agent header for every reqwest.
+- **Set** `Season::default()` to `winter`
 
 ### Query related stuff
 - **Updated** How handle of queries is done internally.

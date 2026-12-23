@@ -114,7 +114,7 @@ fn make_example(data: &ItemFn, data_arg: Expr, value_arg: Expr, server_key: bool
     }
 
     // parse the fetched data into our custom example
-    let query_data = match queries.is_empty() {
+    let mut query_data = match queries.is_empty() {
         true => quote::quote! { use tenrai::TenraiAPI; },
         false => quote::quote! {
         use tenrai::{
@@ -125,6 +125,12 @@ fn make_example(data: &ItemFn, data_arg: Expr, value_arg: Expr, server_key: bool
         };
         },
     };
+    if queries.iter().any(|q| q.to_string().contains("Season")) {
+        query_data = quote::quote! {
+            #query_data
+            use tenrai::schemas::common::Season;
+        }
+    }
 
     let result = ty.to_token_stream().to_string().to_lowercase();
     let page_data = result
@@ -135,9 +141,13 @@ fn make_example(data: &ItemFn, data_arg: Expr, value_arg: Expr, server_key: bool
         .contains("vec")
         .then(|| quote::quote! { first().unwrap(). })
         .unwrap_or_default();
-    let assert_data = match value_arg.to_token_stream().to_string() == "overwrite" {
-        true => quote::quote! { assert!(data.data.#page_data #vec_data #data_arg);},
-        false => {
+    let assert_data = match value_arg.to_token_stream().to_string().as_str() {
+        "matches" => {
+            quote::quote! { assert!(matches!(data.data, #data_arg)); }
+        }
+        "overwrite" => quote::quote! { assert!(data.data.#page_data #vec_data #data_arg);},
+        "len" => quote::quote! { assert!(data.data.len() > #data_arg); },
+        _ => {
             quote::quote! { assert_eq!(data.data.#page_data #vec_data #data_arg, #value_arg); }
         }
     };
