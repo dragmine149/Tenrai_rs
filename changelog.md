@@ -28,7 +28,9 @@ This is also a big update, kinda on the scale of [v1.0.0](<changelog#1.0.0 (v1.0
 	- `TryFrom<OnlyBool> for bool` is the reverse. `From<OnlyBool> for bool` doesn't exist because of `OnlyBool::Only`
 - URL now gets **logged** via `log::debug` on every request. (*see log feature*)
 - **Added** `producer_*` aliases to `company_*` endpoint methods.
-- **Publicisied** `TenraiAPI.server_key` (*no reason to have it private*)
+- **Publicisied** 
+	- `TenraiAPI.server_key` (*no reason to have it private*)
+	- `PersonConnection.`(`$name`/`$media`)
 - **Added** `#[must_use]` to `*QueryBuilder::builder` methods.
 - **Added** `From<reqwest::Client> for TenraiAPI`
 - **Added** *developer focused* `test` feature.

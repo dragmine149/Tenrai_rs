@@ -502,9 +502,9 @@ macro_rules! person_connection {
             #[cfg_attr(feature = "strict", serde(deny_unknown_fields))]
             pub struct [<$media:upper_camel $type:upper_camel Connection>] {
             	#[doc = "How this person connections to the `" $media "`"]
-                $connection_name: String,
+                pub $connection_name: String,
             	#[doc = "Basic information on the `" $media "` they are in."]
-                $media: Entry,
+                pub $media: Entry,
             }
         }
     };

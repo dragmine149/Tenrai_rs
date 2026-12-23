@@ -142,7 +142,7 @@ fn make_example(data: &ItemFn, data_arg: Expr, value_arg: Expr, server_key: bool
         }
     };
     let example_key = match server_key {
-        true => quote::quote! { Some("YOUR_SECRET_TOKEN") },
+        true => quote::quote! { Some("YOUR_SECRET_TOKEN".to_string()) },
         false => quote::quote! { None },
     };
 

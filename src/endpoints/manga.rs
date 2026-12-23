@@ -115,7 +115,7 @@ impl TenraiAPI {
     /// API DOCUMENTATION: <https://api.tenrai.org/documentation#tag/manga/GET/manga/{id}/pictures>
 
     #[tenrai_macros::example_docs(
-        "jpeg.image_url.as_ref().unwrap()",
+        "jpg.image_url.as_ref().unwrap()",
         "\"https://cdn.myanimelist.net/images/manga/3/258224.jpg\""
     )]
     pub async fn manga_pictures(&self, id: &u32) -> crate::Result<TenraiResponse<Vec<Images>>> {
